@@ -48,11 +48,26 @@
         display: block;
         margin: 12px 0;
       }
+      .field-help {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 13px;
+      }
       fieldset {
         margin: 18px 0;
         border: 1px solid var(--line);
         border-radius: 10px;
         background: rgba(255, 255, 255, 0.7);
+      }
+      legend {
+        padding: 0 6px;
+        font-weight: 600;
+      }
+      fieldset > .intro {
+        margin: 0 0 10px;
+        color: var(--muted);
+        font-size: 13px;
       }
       button {
         padding: 8px 14px;
@@ -78,36 +93,76 @@
         gap: 10px;
         align-items: center;
       }
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        margin-top: 8px;
+      }
     </style>
   </head>
   <body>
     <h1>Winnow settings</h1>
-    <p class="lead">Tune thresholds and lists. Filtering stays on-device.</p>
+    <p class="lead">
+      Adjust how aggressively chat is filtered. Everything stays on this device — chat text is never sent
+      anywhere.
+    </p>
+
     <label>
       Sensitivity
-      <select id="sensitivity">
-        <option value="low">Low</option>
-        <option value="medium">Medium</option>
-        <option value="high">High</option>
+      <select id="sensitivity" aria-describedby="sensitivity-help">
+        <option value="low">Low — fewer false positives</option>
+        <option value="medium">Medium — balanced default</option>
+        <option value="high">High — stricter spam catch</option>
       </select>
+      <span id="sensitivity-help" class="field-help">
+        Presets the spam thresholds below. Change individual values only if you need finer control.
+      </span>
     </label>
+
     <fieldset>
       <legend>Custom blocklist</legend>
-      <textarea id="blocklist" placeholder="One term per line"></textarea>
-      <small>Terms are normalized to catch common spacing and character substitutions.</small>
+      <p class="intro">
+        Add words or phrases to hide, one per line. Matching ignores case, spacing tricks, and common
+        letter substitutions (for example <code>k y s</code> or <code>k1ll</code>).
+      </p>
+      <textarea
+        id="blocklist"
+        placeholder="Example:&#10;go next&#10;donation scam"
+        aria-describedby="blocklist-help"
+      ></textarea>
+      <small id="blocklist-help">These stack on top of Winnow’s built-in harassment terms.</small>
     </fieldset>
+
     <fieldset>
       <legend>Allowlist</legend>
-      <textarea id="allowlist" placeholder="One term per line"></textarea>
-      <small>Allowlisted terms override the bundled and custom blocklists.</small>
+      <p class="intro">
+        Terms that should never be blocked by the wordlist, even if they appear in the built-in or custom
+        lists. Useful for streamer nicknames, bits of slang, or false positives.
+      </p>
+      <textarea
+        id="allowlist"
+        placeholder="Example:&#10;nickname&#10;inside joke"
+        aria-describedby="allowlist-help"
+      ></textarea>
+      <small id="allowlist-help">Allowlist only affects the blocklist filter — not flood, links, or caps rules.</small>
     </fieldset>
+
     <fieldset>
       <legend>Advanced thresholds</legend>
+      <p class="intro">
+        Fine-tune spam detection. Leave these at the sensitivity preset unless a filter is too strict or too
+        loose for your chat.
+      </p>
       <div id="thresholds"></div>
     </fieldset>
-    <button id="save">Save settings</button>
-    <button id="reset">Reset defaults</button>
-    <p id="status"></p>
+
+    <div class="actions">
+      <button id="save" type="button">Save settings</button>
+      <button id="reset" type="button">Reset to defaults</button>
+    </div>
+    <p id="status" role="status"></p>
     <script src="options/options.js"></script>
   </body>
 </html>
