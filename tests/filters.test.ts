@@ -122,6 +122,21 @@ describe('word list', () => {
     expect(wordlistFilter.check(ctx('kys'), s, { ...defaultSettings, allowlist: ['kys'] }).blocked).toBe(false);
   });
 
+  it('blocks broader bundled self-harm and hate bait', () => {
+    const s = state();
+    expect(wordlistFilter.check(ctx('please end yourself'), s, defaultSettings).blocked).toBe(true);
+    expect(wordlistFilter.check(ctx('go hang yourself'), s, defaultSettings).blocked).toBe(true);
+    expect(wordlistFilter.check(ctx('unalive yourself already'), s, defaultSettings).blocked).toBe(true);
+    expect(wordlistFilter.check(ctx('hope you die'), s, defaultSettings).blocked).toBe(true);
+    expect(wordlistFilter.check(ctx('fagg0t'), s, defaultSettings).blocked).toBe(true);
+  });
+
+  it('allows ordinary chat and mild frustration', () => {
+    const s = state();
+    expect(wordlistFilter.check(ctx('that play was awful'), s, defaultSettings).blocked).toBe(false);
+    expect(wordlistFilter.check(ctx('kill the boss next'), s, defaultSettings).blocked).toBe(false);
+  });
+
   it('respects custom blocklist terms', () => {
     const s = state();
     const settings = { ...defaultSettings, customBlocklist: ['badword'] };
