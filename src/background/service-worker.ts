@@ -1,4 +1,5 @@
 import { defaultSettings, getSettings } from '../shared/settings';
+import { adjustFilteredSessionCount, resetFilteredSessionCount } from '../shared/session-stats';
 
 const CONTENT_SCRIPT_ID = 'winnow-content';
 
@@ -19,6 +20,11 @@ function contentSettingsChanged(changes: Record<string, chrome.storage.StorageCh
   return CONTENT_SETTINGS_KEYS.some((key) => key in changes);
 }
 
+function settingsStorageAreaName(area: string): boolean {
+  // Safari may persist settings in sync or local depending on configuration.
+  return area === 'sync' || area === 'local';
+}
+
 async function enabledOrigins(): Promise<string[]> {
   const settings = await getSettings();
   return Object.entries(settings.enabledOrigins)
@@ -27,6 +33,8 @@ async function enabledOrigins(): Promise<string[]> {
 }
 
 async function syncContentScripts(): Promise<void> {
+  if (!chrome.scripting?.registerContentScripts) return;
+
   const origins = await enabledOrigins();
   const matches = matchesForOrigins(origins);
 
@@ -38,19 +46,27 @@ async function syncContentScripts(): Promise<void> {
 
   if (!matches.length) return;
 
-  await chrome.scripting.registerContentScripts([
-    {
-      id: CONTENT_SCRIPT_ID,
-      js: ['content/content.js'],
-      matches,
-      allFrames: true,
-      runAt: 'document_idle',
-      persistAcrossSessions: true
-    }
-  ]);
+  const registration: chrome.scripting.RegisteredContentScript = {
+    id: CONTENT_SCRIPT_ID,
+    js: ['content/content.js'],
+    matches,
+    allFrames: true,
+    runAt: 'document_idle'
+  };
+
+  // persistAcrossSessions is Chrome-oriented; omit when unsupported.
+  try {
+    await chrome.scripting.registerContentScripts([
+      { ...registration, persistAcrossSessions: true }
+    ]);
+  } catch {
+    await chrome.scripting.registerContentScripts([registration]);
+  }
 }
 
 async function injectIntoOrigins(origins: string[]): Promise<void> {
+  if (!chrome.scripting?.executeScript) return;
+
   for (const origin of origins) {
     const tabs = await chrome.tabs.query({ url: `${origin}/*` });
     for (const tab of tabs) {
@@ -61,7 +77,7 @@ async function injectIntoOrigins(origins: string[]): Promise<void> {
           files: ['content/content.js']
         });
       } catch {
-        // Tab may reject injection (chrome://, discarded, etc.).
+        // Tab may reject injection (restricted pages, discarded, etc.).
       }
     }
   }
@@ -84,17 +100,20 @@ async function bootstrapContentScripts(): Promise<void> {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const existing = await chrome.storage.sync.get();
-  if (Object.keys(existing).length === 0) await chrome.storage.sync.set(defaultSettings);
+  const area = chrome.storage.sync ?? chrome.storage.local;
+  const existing = await area.get();
+  if (Object.keys(existing).length === 0) await area.set(defaultSettings);
+  await resetFilteredSessionCount();
   await bootstrapContentScripts();
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  void resetFilteredSessionCount();
   void bootstrapContentScripts();
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'sync') return;
+  if (!settingsStorageAreaName(area)) return;
 
   void (async () => {
     if (changes.enabledOrigins) {
@@ -116,14 +135,12 @@ chrome.runtime.onMessage.addListener((message: { type?: string; delta?: number }
   if (message.type !== 'filtered' || typeof message.delta !== 'number' || message.delta === 0) return;
   const delta = message.delta;
   void (async () => {
-    const current = await chrome.storage.sync.get({ lifetimeFilteredCount: 0 });
-    await chrome.storage.sync.set({
+    const area = chrome.storage.sync ?? chrome.storage.local;
+    const current = await area.get({ lifetimeFilteredCount: 0 });
+    await area.set({
       lifetimeFilteredCount: Math.max(0, (current.lifetimeFilteredCount as number) + delta)
     });
-    const session = await chrome.storage.session.get({ filteredCount: 0 });
-    await chrome.storage.session.set({
-      filteredCount: Math.max(0, (session.filteredCount as number) + delta)
-    });
+    await adjustFilteredSessionCount(delta);
   })();
 });
 

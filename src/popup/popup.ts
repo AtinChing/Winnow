@@ -1,3 +1,4 @@
+import { getFilteredSessionCount } from '../shared/session-stats';
 import { getSettings, saveSettings, type Settings } from '../shared/settings';
 
 const filterLabels: Partial<Record<keyof Settings['filters'], string>> = {
@@ -58,13 +59,13 @@ async function init(): Promise<void> {
     root.append(item);
   }
 
-  const [session, sync] = await Promise.all([
-    chrome.storage.session.get({ filteredCount: 0 }),
-    chrome.storage.sync.get({ lifetimeFilteredCount: 0 })
+  const [sessionCount, stored] = await Promise.all([
+    getFilteredSessionCount(),
+    (chrome.storage.sync ?? chrome.storage.local).get({ lifetimeFilteredCount: 0 })
   ]);
-  count.textContent = `${session.filteredCount} filtered this session`;
+  count.textContent = `${sessionCount} filtered this session`;
   if (lifetime) {
-    lifetime.textContent = `${sync.lifetimeFilteredCount} filtered all time`;
+    lifetime.textContent = `${stored.lifetimeFilteredCount} filtered all time`;
   }
 }
 
