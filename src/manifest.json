@@ -7,7 +7,7 @@
   "host_permissions": ["<all_urls>"],
   "background": {
     "service_worker": "background/service-worker.js",
-    "type": "module"
+    "scripts": ["background/service-worker.js"]
   },
   "action": {
     "default_title": "Winnow",
@@ -26,5 +26,14 @@
   "options_ui": {
     "page": "options.html",
     "open_in_tab": true
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "winnow@winnow.app",
+      "strict_min_version": "121.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
   }
 }

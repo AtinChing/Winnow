@@ -21,7 +21,7 @@ function contentSettingsChanged(changes: Record<string, chrome.storage.StorageCh
 }
 
 function settingsStorageAreaName(area: string): boolean {
-  // Safari may persist settings in sync or local depending on configuration.
+  // Chromium/Safari/Firefox may surface settings under sync or local.
   return area === 'sync' || area === 'local';
 }
 
