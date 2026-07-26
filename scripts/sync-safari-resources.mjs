@@ -9,6 +9,9 @@ await rm(resources, { recursive: true, force: true });
 await mkdir(resources, { recursive: true });
 await cp(dist, resources, { recursive: true });
 
+// Keep the directory trackable in git before/without a full sync.
+await writeFile(join(resources, '.gitkeep'), '', 'utf8');
+
 // Keep a stamp so Xcode/users can tell the bundle was synced from the web build.
 await writeFile(
   join(resources, '.winnow-sync'),
