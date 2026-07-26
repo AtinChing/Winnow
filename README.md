@@ -1,8 +1,10 @@
 # Winnow
 
-Winnow is a private, on-device Chrome extension for making fast live chat easier to read. It filters spam and toxic messages on sites you choose, without sending chat content anywhere.
+Winnow is a private, on-device browser extension for making fast live chat easier to read. It filters spam and toxic messages on sites you choose, without sending chat content anywhere.
 
-## Install as an unpacked extension
+Supports **Chrome** (and other Chromium browsers) and **Safari** on macOS.
+
+## Install in Chrome
 
 1. Install dependencies with `npm install`.
 2. Build the extension with `npm run build`.
@@ -11,6 +13,19 @@ Winnow is a private, on-device Chrome extension for making fast live chat easier
 
 Winnow starts dormant on every site. Use its toolbar popup to enable filtering for the current site. The content script is injected only for origins you enable (including nested chat iframes such as YouTube Live).
 
+## Install in Safari (macOS)
+
+1. `npm install`
+2. `npm run build:safari` — builds the web extension and copies it into the Safari app extension bundle
+3. Open `safari/Winnow.xcodeproj` in Xcode, then build and run the **Winnow** app
+4. In Safari → Settings → Extensions, enable **Winnow** and allow access for the sites you use
+
+More detail: [`safari/README.md`](safari/README.md).
+
+For quick unsigned testing you can also load the `dist` folder directly via Safari’s Develop / developer settings (Safari 17+).
+
 ## Development
 
-Run `npm test` for unit tests or `npm run build` to create a loadable extension. The extension is completely client-side, makes no network requests, and stores its settings in Chrome storage.
+Run `npm test` for unit tests or `npm run build` to create a loadable Chromium extension. Use `npm run build:safari` when iterating on the Safari wrapper.
+
+The extension is completely client-side, makes no network requests, and stores its settings in the browser’s extension storage.

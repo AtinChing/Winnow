@@ -5,6 +5,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && node build.mjs",
+    "build:safari": "npm run build && node scripts/sync-safari-resources.mjs",
+    "safari:xcode": "node scripts/generate-safari-xcode.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

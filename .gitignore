@@ -1,3 +1,9 @@
 node_modules/
 dist/
 *.log
+safari/Winnow Extension/Resources/**
+!safari/Winnow Extension/Resources/.gitkeep
+safari/**/xcuserdata/
+safari/**/DerivedData/
+*.xcuserstate
+.DS_Store
