@@ -36,15 +36,20 @@ export const defaultSettings: Settings = {
   advancedThresholds: {}, customBlocklist: [], allowlist: [], lifetimeFilteredCount: 0
 };
 
+/** Prefer sync; fall back to local when sync is unavailable (some Safari configurations). */
+function settingsArea(): chrome.storage.StorageArea {
+  return chrome.storage.sync ?? chrome.storage.local;
+}
+
 export function thresholdsFor(settings: Settings): Thresholds {
   return { ...presets[settings.sensitivity], ...settings.advancedThresholds };
 }
 
 export async function getSettings(): Promise<Settings> {
-  const stored = await chrome.storage.sync.get(defaultSettings);
+  const stored = await settingsArea().get(defaultSettings);
   return { ...defaultSettings, ...stored, filters: { ...defaultSettings.filters, ...stored.filters } } as Settings;
 }
 
 export async function saveSettings(settings: Partial<Settings>): Promise<void> {
-  await chrome.storage.sync.set(settings);
+  await settingsArea().set(settings);
 }

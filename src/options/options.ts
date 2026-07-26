@@ -68,7 +68,7 @@ async function init(): Promise<void> {
   };
 
   get<HTMLButtonElement>('reset').onclick = async () => {
-    await chrome.storage.sync.set(defaultSettings);
+    await (chrome.storage.sync ?? chrome.storage.local).set(defaultSettings);
     location.reload();
   };
 }
