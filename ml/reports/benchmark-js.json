@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "runtime": "v22.16.0 darwin arm64",
+  "proxy": "Bundled browser-target JavaScript executed in Node; real-browser smoke is tracked by Issue 6",
+  "initializationMs": 42.640583,
+  "warmSingleMessageMedianMs": 0.04979200000001072,
+  "warmSingleMessageP95Ms": 0.14045899999999278,
+  "warmSingleMessageP99Ms": 0.19933400000000745,
+  "iterations": 1000
+}

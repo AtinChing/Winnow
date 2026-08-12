@@ -11,17 +11,23 @@
   "experiments": [
     {
       "id": "hash-16k-baseline",
-      "status": "planned",
+      "status": "completed-not-selected",
       "seed": 20260812,
+      "maxTrainingExamples": 75000,
       "features": {"dimension":16384,"wordNgrams":[1,2],"charNgrams":[3,4],"sublinearTf":true,"l2Normalize":true},
-      "optimizer": {"name":"adam","epochs":4,"batchSize":128,"learningRate":0.01,"l2":0.00001}
+      "optimizer": {"name":"sgd-log-loss-average","epochs":4,"batchSize":128,"learningRate":"optimal","l2":0.00001},
+      "result": {"validationReport":"ml/reports/hash-16k-baseline.validation.json","checkpointSha256":"5474ea931a8f0eec7d26030bfdd658026b042f4a538b745b4a4a930142b1eb65","validationMacroF1":0.28084154385336796,"challengeF1":0.5789473684210527},
+      "disposition": "Not selected: smaller, but lower challenge F1, threat recall, validation macro F1, and PR-AUC for most broad labels than 32k."
     },
     {
       "id": "hash-32k-char5",
-      "status": "planned",
+      "status": "selected-frozen-before-final-heldout",
       "seed": 20260812,
+      "maxTrainingExamples": 75000,
       "features": {"dimension":32768,"wordNgrams":[1,2],"charNgrams":[3,4,5],"sublinearTf":true,"l2Normalize":true},
-      "optimizer": {"name":"adam","epochs":5,"batchSize":128,"learningRate":0.008,"l2":0.00001}
+      "optimizer": {"name":"sgd-log-loss-average","epochs":5,"batchSize":128,"learningRate":"optimal","l2":0.00001},
+      "result": {"validationReport":"ml/reports/hash-32k-char5.validation.json","checkpointSha256":"3099aa401b4e12a25d5f8675e2760483f184892ed8fa69f45e492d51decefce0","validationMacroF1":0.28804273134594705,"challengeF1":0.6153846153846153},
+      "selectionReason": "Selected before final held-out: higher challenge precision/recall/F1, threat recall, validation macro F1, and broad-label PR-AUC than 16k while remaining under the artifact budget. Identity-hate recall at its precision target is very low and sexual-harassment support is inadequate; these are explicit limitations, not acceptance claims."
     },
     {
       "id": "compact-transformer-spike",

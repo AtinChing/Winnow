@@ -1,22 +1,27 @@
 {
   "schemaVersion": 1,
   "seed": 20260812,
-  "counts": {"train":153705,"validation":24858,"test":45178},
-  "duplicatesRemoved": {"exact:train":3469,"near:train":2404,"exact:validation":408,"near:validation":374,"exact:test":622,"near:test":642},
+  "counts": {"train":153845,"validation":24858,"test":45177},
+  "duplicatesRemoved": {"exact:train":3477,"near:train":2527,"exact:validation":408,"near:validation":374,"exact:test":622,"near:test":643},
   "sources": {
-    "train:aegis-2":13445,"train:civil-comments":140104,"train:dices-350":156,
+    "train:aegis-2":13445,"train:civil-comments":140104,"train:dices-350":156,"train:winnow-policy-synthetic":140,
     "validation:aegis-2":585,"validation:civil-comments":24248,"validation:dices-350":25,
-    "test:aegis-2":927,"test:civil-comments":24320,"test:dices-350":24,"test:hatexplain":19907
+    "test:aegis-2":927,"test:civil-comments":24320,"test:dices-350":24,"test:hatexplain":19906
+  },
+  "labelKnown": {
+    "train:harassment":152062,"train:threat":150631,"train:identity_hate":152271,"train:sexual_harassment":10550,"train:self_harm":10828,"train:toxicity":153845,
+    "validation:harassment":24756,"validation:threat":24687,"validation:identity_hate":24785,"validation:sexual_harassment":437,"validation:self_harm":453,"validation:toxicity":24858,
+    "test:harassment":45028,"test:threat":25021,"test:identity_hate":45059,"test:sexual_harassment":698,"test:self_harm":720,"test:toxicity":45177
   },
   "labelPositive": {
-    "train:harassment":13079,"train:threat":4279,"train:identity_hate":14801,"train:sexual_harassment":138,"train:self_harm":414,"train:toxicity":28001,
-    "validation:harassment":1630,"validation:threat":223,"validation:identity_hate":735,"validation:sexual_harassment":4,"validation:self_harm":20,"validation:toxicity":2604,
-    "test:harassment":13868,"test:threat":222,"test:identity_hate":7554,"test:sexual_harassment":9,"test:self_harm":31,"test:toxicity":14914
+    "train:harassment":13134,"train:threat":4307,"train:identity_hate":14815,"train:sexual_harassment":156,"train:self_harm":432,"train:toxicity":28106,
+    "validation:harassment":1630,"validation:threat":223,"validation:identity_hate":735,"validation:sexual_harassment":4,"validation:self_harm":20,"validation:toxicity":2605,
+    "test:harassment":13867,"test:threat":222,"test:identity_hate":7554,"test:sexual_harassment":9,"test:self_harm":31,"test:toxicity":14914
   },
   "outputs": {
-    "train":{"bytes":80991013,"sha256":"3e4e3c875d88c67e6428382f49936bfac1d900451e0aefdd45a6298484615f47"},
-    "validation":{"bytes":13360699,"sha256":"15a8bbedaf7c66aaac014f72158e17c4942231a549b28103d6bdb98bca74cae0"},
-    "test":{"bytes":21216527,"sha256":"bfbe7cb6c03644f023de5e4c278bd8c9c6009e1a86a31e6842d83a9b320597d2"}
+    "train":{"bytes":81039063,"sha256":"14c7768062204d700cfb4fefcc775f247af50289effc3dba81a5b62f0e79e0a4"},
+    "validation":{"bytes":13360728,"sha256":"2071d5f365be37445a5e4396bb0512a51b71873b23dfebb9aa2eb67a7aca0057"},
+    "test":{"bytes":21216173,"sha256":"9b770df6c4d8226340384ea0e09b659c71f1476fef86d38331404830dc2aaf73"}
   },
   "warnings": [
     "Sexual-harassment validation/test support is too small for a stable standalone quality claim; release threshold must remain conservative and the category defaults off.",

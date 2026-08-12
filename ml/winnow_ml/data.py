@@ -11,6 +11,7 @@ import duckdb
 
 from .schema import CATEGORIES, Example
 from .text import NearDuplicateIndex, model_normalize, stable_id
+from .policy_data import iter_policy_examples
 
 CATEGORY_INDEX = {name: index for index, name in enumerate(CATEGORIES)}
 
@@ -230,6 +231,7 @@ def iter_hatexplain(source_dir: Path) -> Iterator[Example]:
 
 def source_examples(source_dir: Path, seed: int) -> dict[str, Iterable[Example]]:
     return {
+        "policy-train": iter_policy_examples(),
         "civil-train": iter_civil(source_dir, "train", seed),
         "aegis-train": iter_aegis(source_dir, "train"),
         "dices": iter_dices(source_dir, seed),
