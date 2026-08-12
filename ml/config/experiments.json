@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "acceptance": {
+    "artifactBytesMax": 1048576,
+    "workerBytesMax": 1572864,
+    "warmLatencyMedianMsMax": 10,
+    "warmLatencyP95MsMax": 30,
+    "targetPrecision": {"harassment":0.82,"threat":0.85,"identity_hate":0.88,"sexual_harassment":0.88,"self_harm":0.9,"toxicity":0.82},
+    "maxNaturalFalsePositiveRate": {"harassment":0.02,"threat":0.005,"identity_hate":0.005,"sexual_harassment":0.003,"self_harm":0.003,"toxicity":0.02}
+  },
+  "experiments": [
+    {
+      "id": "hash-16k-baseline",
+      "status": "planned",
+      "seed": 20260812,
+      "features": {"dimension":16384,"wordNgrams":[1,2],"charNgrams":[3,4],"sublinearTf":true,"l2Normalize":true},
+      "optimizer": {"name":"adam","epochs":4,"batchSize":128,"learningRate":0.01,"l2":0.00001}
+    },
+    {
+      "id": "hash-32k-char5",
+      "status": "planned",
+      "seed": 20260812,
+      "features": {"dimension":32768,"wordNgrams":[1,2],"charNgrams":[3,4,5],"sublinearTf":true,"l2Normalize":true},
+      "optimizer": {"name":"adam","epochs":5,"batchSize":128,"learningRate":0.008,"l2":0.00001}
+    },
+    {
+      "id": "compact-transformer-spike",
+      "status": "deferred-unless-feasible",
+      "seed": 20260812,
+      "notes": "Optional comparison only; requires verified checkpoint/tokenizer redistribution license, local fine-tuning, quantized ONNX export, and cross-browser packaged-runtime benchmark."
+    }
+  ]
+}

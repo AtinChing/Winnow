@@ -1,0 +1,3 @@
+# Training-only dependencies. Runtime extension has no ML dependency.
+duckdb==1.3.2
+numpy==2.3.2
