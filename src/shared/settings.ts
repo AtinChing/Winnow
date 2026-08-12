@@ -63,6 +63,35 @@ export function thresholdOverridesFor(
   return overrides;
 }
 
+const RATIO_KEYS = new Set<keyof Thresholds>(['linkRatio', 'capsRatio']);
+const INTEGER_KEYS = new Set<keyof Thresholds>([
+  'floodMessages',
+  'duplicateCount',
+  'linkCount',
+  'capsMinLetters',
+  'repeatedCharacters',
+  'emoteTokens'
+]);
+
+/** Validate every advanced field before it is persisted by the options UI. */
+export function validateThresholds(values: Partial<Thresholds>): string[] {
+  const errors: string[] = [];
+  for (const [key, value] of Object.entries(values) as Array<[keyof Thresholds, number]>) {
+    if (!Number.isFinite(value)) {
+      errors.push(`${key} must be a number`);
+    } else if (value < 0) {
+      errors.push(`${key} cannot be negative`);
+    } else if (RATIO_KEYS.has(key) && value > 1) {
+      errors.push(`${key} must be between 0 and 1`);
+    } else if (INTEGER_KEYS.has(key) && !Number.isInteger(value)) {
+      errors.push(`${key} must be a whole number`);
+    } else if ((key === 'floodWindowSeconds' || key === 'duplicateWindowSeconds') && value <= 0) {
+      errors.push(`${key} must be greater than 0`);
+    }
+  }
+  return errors;
+}
+
 /**
  * Earlier versions stored all displayed fields. Exact preset snapshots are safe
  * to discard; ambiguous complete objects are preserved so migration never erases
