@@ -21,3 +21,13 @@ The unit and integration suites never depend on Twitch, YouTube, Kick, or anothe
 CI builds the shared Chromium output, validates and archives the Firefox derivative, synchronizes the Safari wrapper resources, and runs Chromium E2E. Firefox and Safari native automation are outside the deterministic CI smoke scope: Firefox MV3 background behavior is covered by controller integration tests plus `web-ext lint`, while Safari native wrapper launch requires macOS/Xcode signing. Package parity checks ensure both derivatives contain the same web-extension resources.
 
 Coverage includes reachable authored TypeScript. Four entrypoint files are excluded because they only bind browser globals and immediately invoke covered controllers. Generated bundles, native wrapper code, fixtures, and test harnesses are not product TypeScript and are not in the coverage denominator. New logic should be placed outside bootstraps and tested directly; thresholds are a floor, not a target.
+
+## Troubleshooting
+
+- If E2E reports a missing browser, run `npm run test:e2e:install`. Linux CI uses `playwright install --with-deps chromium`; the downloaded browser and profiles are generated data and must not be committed.
+- Browser extension E2E may require permission to launch Chromium and bind a loopback port in a sandboxed local environment. It never contacts Twitch, YouTube, Kick, or a remote fixture server.
+- `web-ext lint` currently reports compatibility warnings for the dual Chromium/Firefox MV3 background declaration and the newest Firefox-only data-collection key. These are expected when there are zero validator errors; new errors or warnings require investigation.
+- Safari resource verification checks byte-for-byte parity with `dist`. A failure usually means `npm run build:safari` has not been run after the web build.
+- Privacy verification parses authored TypeScript and inspects built JavaScript. Adding an intentional runtime network API or remote URL should be treated as a product/privacy design change, not bypassed in the check.
+
+The E2E smoke specifically guards browser-native behavior that DOM emulation cannot reproduce. It caught an illegal native `queueMicrotask` invocation when the function was passed unbound from the content bootstrap; keep browser bindings wrapped at their call site.

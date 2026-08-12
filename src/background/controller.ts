@@ -1,4 +1,8 @@
-import { enabledSupportedOrigins, matchesForSupportedOrigins } from '../shared/origins';
+import {
+  enabledSupportedOrigins,
+  matchesForSupportedOrigins,
+  originFromPageUrl
+} from '../shared/origins';
 import type { Settings } from '../shared/settings';
 
 export const CONTENT_SCRIPT_ID = 'winnow-content';
@@ -139,12 +143,14 @@ export class ServiceWorkerController {
     for (const origin of origins) {
       let tabs: chrome.tabs.Tab[];
       try {
-        tabs = await this.deps.tabs.query({ url: `${origin}/*` });
+        tabs = await this.deps.tabs.query({ url: matchesForSupportedOrigins([origin])[0] });
       } catch {
         continue;
       }
       for (const tab of tabs) {
         if (tab.id === undefined) continue;
+        // Match patterns cover every port, while enablement is exact-origin scoped.
+        if (tab.url && originFromPageUrl(tab.url) !== origin) continue;
         try {
           await this.deps.scripting.executeScript({
             target: { tabId: tab.id, allFrames: true },

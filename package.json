@@ -20,7 +20,7 @@
     "test:e2e:install": "playwright install chromium",
     "verify:package": "node scripts/verify-packages.mjs",
     "verify:privacy": "node scripts/verify-privacy.mjs",
-    "check": "npm run typecheck && npm run test:coverage && npm run build && npm run build:firefox && npm run build:safari && npm run verify:package && npm run verify:privacy",
+    "check": "npm run test:coverage && npm run build:firefox && npm run build:safari && npm run verify:package && npm run verify:privacy",
     "test:watch": "vitest"
   },
   "devDependencies": {

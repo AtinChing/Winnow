@@ -23,7 +23,7 @@ if (!window.__winnowInitialized) {
     sendMessage: (message) => chrome.runtime.sendMessage(message),
     setTimer: (callback, delay) => setTimeout(callback, delay),
     clearTimer: (timer) => clearTimeout(timer),
-    queueMicrotask
+    queueMicrotask: (callback) => queueMicrotask(callback)
   });
 
   chrome.runtime.onMessage.addListener((message: { type?: string }) => {

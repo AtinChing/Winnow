@@ -15,7 +15,7 @@ await writeFile(join(resources, '.gitkeep'), '', 'utf8');
 // Keep a stamp so Xcode/users can tell the bundle was synced from the web build.
 await writeFile(
   join(resources, '.winnow-sync'),
-  `synced from dist at ${new Date().toISOString()}\n`,
+  'synced from dist by npm run build:safari\n',
   'utf8'
 );
 

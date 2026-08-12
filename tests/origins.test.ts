@@ -61,4 +61,12 @@ describe('supported extension origins', () => {
     expect(origins).toEqual(['https://www.twitch.tv']);
     expect(matchesForSupportedOrigins(origins)).toEqual(['https://www.twitch.tv/*']);
   });
+
+  it('generates valid portless WebExtension match patterns and deduplicates hosts', () => {
+    expect(matchesForSupportedOrigins([
+      'http://localhost:3000',
+      'http://localhost:4000',
+      'https://example.com'
+    ])).toEqual(['http://localhost/*', 'https://example.com/*']);
+  });
 });

@@ -25,7 +25,7 @@ function setup(initial: Partial<Settings> = {}) {
   ) => void>();
   const resetSessionCount = vi.fn<() => Promise<void>>(async () => undefined);
   const recordFilteredCount = vi.fn<(count: number) => Promise<void>>(async () => undefined);
-  const query = vi.fn(async (queryInfo: chrome.tabs.QueryInfo) => {
+  const query = vi.fn<(queryInfo: chrome.tabs.QueryInfo) => Promise<Array<{ id?: number; url?: string }>>>(async (queryInfo) => {
     if (queryInfo.url) return [{ id: 7 }, { id: 0 }, { id: undefined }];
     return [{ id: 7 }, { id: 9 }, { id: undefined }];
   });
@@ -185,5 +185,23 @@ describe('ServiceWorkerController', () => {
     await expect(test.controller.bootstrap()).resolves.toBeUndefined();
     expect(test.query).toHaveBeenCalledTimes(2);
     expect(test.executeScript).toHaveBeenCalledTimes(2);
+  });
+
+  it('queries a valid host pattern but injects only the exact enabled port', async () => {
+    const test = setup({ enabledOrigins: { 'http://localhost:3000': true } });
+    test.query.mockResolvedValueOnce([
+      { id: 1, url: 'http://localhost:3000/chat' },
+      { id: 2, url: 'http://localhost:4000/chat' },
+      { id: 3 }
+    ]);
+    await test.controller.bootstrap();
+    expect(test.registerContentScripts).toHaveBeenCalledWith([
+      expect.objectContaining({ matches: ['http://localhost/*'] })
+    ]);
+    expect(test.query).toHaveBeenCalledWith({ url: 'http://localhost/*' });
+    expect(test.executeScript).toHaveBeenCalledTimes(2);
+    expect(test.executeScript).not.toHaveBeenCalledWith(expect.objectContaining({
+      target: expect.objectContaining({ tabId: 2 })
+    }));
   });
 });
