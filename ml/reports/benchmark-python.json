@@ -1,0 +1,10 @@
+{
+  "experiment": "hash-32k-char5",
+  "initializationMs": 2.6990000042133033,
+  "iterations": 300,
+  "proxy": "Python 3.12 Apple Silicon; browser benchmark reported separately",
+  "schemaVersion": 1,
+  "warmSingleMessageMedianMs": 0.2677289885468781,
+  "warmSingleMessageP95Ms": 0.424250029027462,
+  "warmSingleMessageP99Ms": 0.5515830125659704
+}
