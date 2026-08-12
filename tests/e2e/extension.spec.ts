@@ -66,6 +66,10 @@ test('loads the actual MV3 extension and filters a deterministic local chat offl
     let worker = context.serviceWorkers()[0];
     if (!worker) worker = await context.waitForEvent('serviceworker');
     expect(worker.url()).toMatch(/^chrome-extension:\/\/[^/]+\/background\/service-worker\.js$/);
+    // Wait for the first-install handler to finish writing defaults before emulating popup changes.
+    await expect.poll(() => worker.evaluate(async () =>
+      (await chrome.storage.sync.get('sensitivity')).sensitivity
+    )).toBe('medium');
 
     const outbound = new Set<string>();
     context.on('request', (request) => {
@@ -90,12 +94,17 @@ test('loads the actual MV3 extension and filters a deterministic local chat offl
     }, origin);
 
     await expect.poll(async () => worker.evaluate(async () => ({
-      registrations: (await chrome.scripting.getRegisteredContentScripts()).map((item) => item.matches),
+      registration: (await chrome.scripting.getRegisteredContentScripts())
+        .find((item) => item.id === 'winnow-content'),
       enabledOrigins: (await chrome.storage.sync.get('enabledOrigins')).enabledOrigins,
       filters: (await chrome.storage.sync.get('filters')).filters,
       tabs: (await chrome.tabs.query({})).map((tab) => ({ id: tab.id, url: tab.url }))
     }))).toMatchObject({
-      registrations: [['http://local.kick.com/*']],
+      registration: expect.objectContaining({
+        id: 'winnow-content',
+        matches: ['http://local.kick.com/*'],
+        allFrames: true
+      }),
       enabledOrigins: { [origin]: true },
       filters: expect.objectContaining({ wordlist: true }),
       tabs: expect.arrayContaining([expect.objectContaining({ url: `${origin}/` })])
