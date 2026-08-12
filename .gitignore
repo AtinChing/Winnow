@@ -1,4 +1,11 @@
 node_modules/
+.venv/
+.ml-cache/
+ml/data/raw/
+ml/data/processed/
+ml/checkpoints/
+ml/experiments/runs/
+*.parquet
 dist/
 dist-firefox/
 web-ext-artifacts/

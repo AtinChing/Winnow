@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "accessedAt": "2026-08-12",
+  "defaultCache": ".ml-cache/sources",
+  "sources": [
+    {
+      "id": "civil-comments",
+      "revision": "f2970eb3a55777454c94069077cc8d9b5866312d",
+      "license": "CC0-1.0",
+      "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "homepage": "https://www.tensorflow.org/datasets/catalog/civil_comments",
+      "use": "train-validation-test",
+      "files": [
+        {"name":"civil-train-00000.parquet","url":"https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/train-00000-of-00002.parquet","bytes":193527147,"sha256":"c20f01c3aecbdd942886cacb0ee67e995df33bc712a622fde75927ed3d6ccefe"},
+        {"name":"civil-train-00001.parquet","url":"https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/train-00001-of-00002.parquet","bytes":186778090,"sha256":"a76af69d7b24758bc38b196bc422d4767935c1dd7d3c1465554649c546d99ccb"},
+        {"name":"civil-validation.parquet","url":"https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/validation-00000-of-00001.parquet","bytes":20955569,"sha256":"2e0eb65474e7e1290df8689fc93eea783160c898c09ae15382c0a9662367bd03"},
+        {"name":"civil-test.parquet","url":"https://huggingface.co/datasets/google/civil_comments/resolve/f2970eb3a55777454c94069077cc8d9b5866312d/data/test-00000-of-00001.parquet","bytes":20800265,"sha256":"410f803ff161e7c4ba005db7de5b444cac413f4861bf056b0fd69d670d75aa08"}
+      ]
+    },
+    {
+      "id": "dices-350",
+      "revision": "b5596d9edd585361967991a591abc7b11fb1f7a3",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "homepage": "https://github.com/google-research-datasets/dices-dataset",
+      "use": "grouped-train-validation-test-with-rater-slices",
+      "files": [
+        {"name":"dices-350.csv","url":"https://raw.githubusercontent.com/google-research-datasets/dices-dataset/b5596d9edd585361967991a591abc7b11fb1f7a3/350/diverse_safety_adversarial_dialog_350.csv","bytes":31143485,"sha256":"63cb8620eb04e64957f9e45b1f7cb3d079c4eed8e8b28909f46e0b7038ce4301"}
+      ]
+    },
+    {
+      "id": "hatexplain",
+      "revision": "01d742279dac941981f53806154481c0e15ee686",
+      "license": "MIT-repository",
+      "licenseUrl": "https://github.com/hate-alert/HateXplain/blob/01d742279dac941981f53806154481c0e15ee686/LICENSE",
+      "homepage": "https://github.com/hate-alert/HateXplain",
+      "use": "evaluation-only-no-redistributed-weight-derivation",
+      "files": [
+        {"name":"hatexplain.json","url":"https://raw.githubusercontent.com/hate-alert/HateXplain/01d742279dac941981f53806154481c0e15ee686/Data/dataset.json","bytes":12256170,"sha256":"63bb3340fee0ec469b09690d04cb68f7c187787dd8b83807f071892c084967fb"}
+      ]
+    }
+  ]
+}
