@@ -1,8 +1,11 @@
 import {
   defaultSettings,
   getSettings,
+  presetThresholds,
   saveSettings,
+  thresholdOverridesFor,
   thresholdsFor,
+  type Sensitivity,
   type Thresholds
 } from '../shared/settings';
 
@@ -53,13 +56,28 @@ async function init(): Promise<void> {
     root.append(label);
   }
 
+  const thresholdValues = (): Partial<Thresholds> =>
+    Object.fromEntries(ids.map((id) => [id, Number(get<HTMLInputElement>(id).value)])) as Partial<Thresholds>;
+
+  // Changing presets should immediately update values that still come from the
+  // old preset, while retaining any value the person changed themselves.
+  let displayedSensitivity = settings.sensitivity;
+  get<HTMLSelectElement>('sensitivity').onchange = () => {
+    const sensitivity = get<HTMLSelectElement>('sensitivity').value as Sensitivity;
+    const overrides = thresholdOverridesFor(thresholdValues(), displayedSensitivity);
+    const preset = presetThresholds(sensitivity);
+    for (const id of ids) {
+      get<HTMLInputElement>(id).value = String(overrides[id] ?? preset[id]);
+    }
+    displayedSensitivity = sensitivity;
+  };
+
   get<HTMLButtonElement>('save').onclick = async () => {
-    const advancedThresholds = Object.fromEntries(
-      ids.map((id) => [id, Number(get<HTMLInputElement>(id).value)])
-    ) as Partial<Thresholds>;
+    const sensitivity = get<HTMLSelectElement>('sensitivity').value as Sensitivity;
+    const advancedThresholds = thresholdOverridesFor(thresholdValues(), sensitivity);
 
     await saveSettings({
-      sensitivity: get<HTMLSelectElement>('sensitivity').value as typeof settings.sensitivity,
+      sensitivity,
       customBlocklist: split(get<HTMLTextAreaElement>('blocklist').value),
       allowlist: split(get<HTMLTextAreaElement>('allowlist').value),
       advancedThresholds

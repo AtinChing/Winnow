@@ -36,6 +36,49 @@ export const defaultSettings: Settings = {
   advancedThresholds: {}, customBlocklist: [], allowlist: [], lifetimeFilteredCount: 0
 };
 
+/** Return a copy so callers cannot accidentally alter the preset definitions. */
+export function presetThresholds(sensitivity: Sensitivity): Thresholds {
+  return { ...presets[sensitivity] };
+}
+
+/**
+ * Store only values that deliberately differ from the selected preset. This also
+ * repairs settings written by earlier versions that saved every displayed value
+ * as an "advanced" override.
+ */
+export function thresholdOverridesFor(
+  values: Partial<Thresholds>,
+  sensitivity: Sensitivity
+): Partial<Thresholds> {
+  const preset = presets[sensitivity];
+  const overrides: Partial<Thresholds> = {};
+
+  for (const key of Object.keys(preset) as Array<keyof Thresholds>) {
+    const value = values[key];
+    if (typeof value === 'number' && Number.isFinite(value) && value >= 0 && value !== preset[key]) {
+      overrides[key] = value;
+    }
+  }
+
+  return overrides;
+}
+
+/**
+ * Earlier versions stored all displayed fields. Exact preset snapshots are safe
+ * to discard; ambiguous complete objects are preserved so migration never erases
+ * intentional custom values.
+ */
+export function normalizeAdvancedThresholds(
+  values: Partial<Thresholds>,
+  sensitivity: Sensitivity
+): Partial<Thresholds> {
+  const keys = Object.keys(presets.medium) as Array<keyof Thresholds>;
+  const isExactPreset = (preset: Thresholds) =>
+    keys.every((key) => typeof values[key] === 'number' && values[key] === preset[key]);
+  if (Object.values(presets).some(isExactPreset)) return {};
+  return thresholdOverridesFor(values, sensitivity);
+}
+
 /** Prefer sync; fall back to local when sync is unavailable (some Safari configurations). */
 function settingsArea(): chrome.storage.StorageArea {
   return chrome.storage.sync ?? chrome.storage.local;
@@ -47,7 +90,16 @@ export function thresholdsFor(settings: Settings): Thresholds {
 
 export async function getSettings(): Promise<Settings> {
   const stored = await settingsArea().get(defaultSettings);
-  return { ...defaultSettings, ...stored, filters: { ...defaultSettings.filters, ...stored.filters } } as Settings;
+  const settings = {
+    ...defaultSettings,
+    ...stored,
+    filters: { ...defaultSettings.filters, ...stored.filters }
+  } as Settings;
+
+  return {
+    ...settings,
+    advancedThresholds: normalizeAdvancedThresholds(settings.advancedThresholds, settings.sensitivity)
+  };
 }
 
 export async function saveSettings(settings: Partial<Settings>): Promise<void> {
