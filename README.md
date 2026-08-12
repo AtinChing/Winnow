@@ -19,7 +19,9 @@ Winnow starts dormant on every site. Use its toolbar popup to enable filtering f
 2. `npm run build:firefox`
 3. Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…**, and select `dist-firefox/manifest.json`
 
-Or run `npm run firefox` to launch a Firefox profile with the add-on via web-ext.
+Or run `npm run firefox` to launch a Firefox profile with the pinned web-ext release.
+
+Use `npm run lint:firefox` to validate the packaged extension, or `npm run package:firefox` to create a Firefox extension archive in `web-ext-artifacts/`.
 
 More detail: [`firefox/README.md`](firefox/README.md).
 

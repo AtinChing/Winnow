@@ -15,7 +15,7 @@ await writeFile(
     'Firefox package of the shared Winnow web extension.',
     `synced from dist at ${new Date().toISOString()}`,
     'Load this folder via about:debugging → This Firefox → Load Temporary Add-on',
-    'or run: npx web-ext run -s dist-firefox',
+    'or run: npm run firefox',
     ''
   ].join('\n'),
   'utf8'

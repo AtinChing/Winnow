@@ -6,7 +6,9 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && node build.mjs",
     "build:firefox": "npm run build && node scripts/package-firefox.mjs",
-    "firefox": "npm run build:firefox && npx --yes web-ext run -s dist-firefox",
+    "firefox": "npm run build:firefox && npx --yes web-ext@10.6.0 run --config web-ext-config.cjs",
+    "lint:firefox": "npm run build:firefox && npx --yes web-ext@10.6.0 lint --config web-ext-config.cjs",
+    "package:firefox": "npm run build:firefox && npx --yes web-ext@10.6.0 build --config web-ext-config.cjs",
     "build:safari": "npm run build && node scripts/sync-safari-resources.mjs",
     "safari:xcode": "node scripts/generate-safari-xcode.mjs",
     "test": "vitest run",
@@ -14,8 +16,13 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.0.322",
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
+    "happy-dom": "20.11.2",
     "typescript": "^5.7.3",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.10"
+  },
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0",
+    "npm": ">=8"
   }
 }

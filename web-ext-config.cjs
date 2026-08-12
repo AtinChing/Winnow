@@ -1,4 +1,4 @@
-{
+module.exports = {
   "sourceDir": "dist-firefox",
   "artifactsDir": "web-ext-artifacts",
   "build": {
@@ -11,4 +11,4 @@
     "**/*.map",
     ".winnow-firefox"
   ]
-}
+};

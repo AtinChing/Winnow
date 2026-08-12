@@ -23,6 +23,13 @@ Or run Firefox with web-ext:
 npm run firefox
 ```
 
+Validate the package or build a Firefox extension archive with the pinned web-ext release:
+
+```bash
+npm run lint:firefox
+npm run package:firefox
+```
+
 ## Notes
 
 - Extension ID: `winnow@winnow.app`
