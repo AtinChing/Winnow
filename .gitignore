@@ -1,5 +1,7 @@
 node_modules/
 .venv/
+__pycache__/
+.pytest_cache/
 .ml-cache/
 ml/data/raw/
 ml/data/processed/

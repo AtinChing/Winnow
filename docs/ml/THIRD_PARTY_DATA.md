@@ -12,6 +12,12 @@ Copyright Google LLC. DICES is licensed under Creative Commons Attribution 4.0 I
 
 No DICES source rows are redistributed. The resulting model is a transformed learned artifact. Changes include rater aggregation, removal of identifiers, taxonomy mapping, grouped splitting, feature hashing, and quantized logistic-regression training.
 
+## NVIDIA Aegis AI Content Safety Dataset 2.0
+
+Copyright NVIDIA Corporation. Aegis 2.0 is licensed under Creative Commons Attribution 4.0 International and curated by NVIDIA's NeMo Guardrails team. Source: https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0
+
+Winnow uses modified prompt text, human overall prompt safety labels, and published violation categories. Generated response text and LLM-jury response labels are excluded as training targets. No source rows are redistributed. Changes include de-identification placeholders, narrow taxonomy mapping, deduplication, feature hashing, and quantized multi-label training.
+
 ## HateXplain
 
 HateXplain is used only as an external evaluation source and does not contribute to redistributed weights. The official repository is MIT-licensed and requests citation of Mathew et al., “HateXplain: A Benchmark Dataset for Explainable Hate Speech Detection,” AAAI 2021. Source: https://github.com/hate-alert/HateXplain
