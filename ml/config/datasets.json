@@ -18,6 +18,19 @@
       ]
     },
     {
+      "id": "aegis-2",
+      "revision": "d86bb8bedff51d25ac834ab7838f1cc61acb7a2c",
+      "license": "CC-BY-4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "homepage": "https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0",
+      "use": "train-validation-test-auxiliary-safety-taxonomy",
+      "files": [
+        {"name":"aegis-train.json","url":"https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0/resolve/d86bb8bedff51d25ac834ab7838f1cc61acb7a2c/train.json","bytes":22705956,"sha256":"154fba82c71d9fa73abd2ca5588a198e693ddc816c83444df180a22f613e02f6"},
+        {"name":"aegis-validation.json","url":"https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0/resolve/d86bb8bedff51d25ac834ab7838f1cc61acb7a2c/validation.json","bytes":1137821,"sha256":"a97200e226ad4f6ba6a639982f817f675909bc74513859df3e8fc9a92951dfcd"},
+        {"name":"aegis-test.json","url":"https://huggingface.co/datasets/nvidia/Aegis-AI-Content-Safety-Dataset-2.0/resolve/d86bb8bedff51d25ac834ab7838f1cc61acb7a2c/test.json","bytes":1731373,"sha256":"b0a6d602260524866053cb34105194f074f2c2906e3691b68d43b9e6e9318f35"}
+      ]
+    },
+    {
       "id": "dices-350",
       "revision": "b5596d9edd585361967991a591abc7b11fb1f7a3",
       "license": "CC-BY-4.0",
