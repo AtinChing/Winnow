@@ -1,3 +1,5 @@
+import { normalizedFilteredCount } from './filtered-counts';
+
 const LOCAL_SESSION_KEY = 'winnowSessionFilteredCount';
 
 function hasSessionStorage(): boolean {
@@ -8,14 +10,17 @@ function hasSessionStorage(): boolean {
 export async function getFilteredSessionCount(): Promise<number> {
   if (hasSessionStorage()) {
     const stored = await chrome.storage.session.get({ filteredCount: 0 });
-    return Math.max(0, Number(stored.filteredCount) || 0);
+    return normalizedFilteredCount(stored.filteredCount);
   }
   const stored = await chrome.storage.local.get({ [LOCAL_SESSION_KEY]: 0 });
-  return Math.max(0, Number(stored[LOCAL_SESSION_KEY]) || 0);
+  return normalizedFilteredCount(stored[LOCAL_SESSION_KEY]);
 }
 
-export async function adjustFilteredSessionCount(delta: number): Promise<number> {
-  const next = Math.max(0, (await getFilteredSessionCount()) + delta);
+export async function incrementFilteredSessionCount(count: number): Promise<number> {
+  if (!Number.isSafeInteger(count) || count <= 0) {
+    throw new TypeError('Filtered count must be a positive safe integer');
+  }
+  const next = (await getFilteredSessionCount()) + count;
   if (hasSessionStorage()) {
     await chrome.storage.session.set({ filteredCount: next });
   } else {

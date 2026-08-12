@@ -1,4 +1,6 @@
 import { getFilteredSessionCount } from '../shared/session-stats';
+import { filteredCountLabel, normalizedFilteredCount } from '../shared/filtered-counts';
+import { originFromPageUrl } from '../shared/origins';
 import { getSettings, saveSettings, type Settings } from '../shared/settings';
 
 const filterLabels: Partial<Record<keyof Settings['filters'], string>> = {
@@ -12,30 +14,35 @@ const filterLabels: Partial<Record<keyof Settings['filters'], string>> = {
 
 async function init(): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (!tab.url) return;
-
-  const origin = new URL(tab.url).origin;
+  const origin = originFromPageUrl(tab?.url);
   let settings = await getSettings();
 
   const enabled = document.querySelector<HTMLInputElement>('#enabled')!;
+  const siteStatus = document.querySelector<HTMLElement>('#site-status')!;
   const sensitivity = document.querySelector<HTMLSelectElement>('#sensitivity')!;
   const root = document.querySelector('#filters')!;
   const count = document.querySelector('#count')!;
   const lifetime = document.querySelector('#lifetime');
 
-  enabled.checked = settings.enabledOrigins[origin] === true;
+  if (origin) {
+    enabled.checked = settings.enabledOrigins[origin] === true;
+    enabled.onchange = () => {
+      settings = {
+        ...settings,
+        enabledOrigins: { ...settings.enabledOrigins, [origin]: enabled.checked }
+      };
+      void persist();
+    };
+  } else {
+    enabled.checked = false;
+    enabled.disabled = true;
+    siteStatus.hidden = false;
+    siteStatus.textContent = 'Winnow cannot run on this page.';
+  }
   sensitivity.value = settings.sensitivity;
 
   const persist = async () => {
     await saveSettings(settings);
-  };
-
-  enabled.onchange = () => {
-    settings = {
-      ...settings,
-      enabledOrigins: { ...settings.enabledOrigins, [origin]: enabled.checked }
-    };
-    void persist();
   };
 
   sensitivity.onchange = () => {
@@ -63,9 +70,9 @@ async function init(): Promise<void> {
     getFilteredSessionCount(),
     (chrome.storage.sync ?? chrome.storage.local).get({ lifetimeFilteredCount: 0 })
   ]);
-  count.textContent = `${sessionCount} filtered this session`;
+  count.textContent = filteredCountLabel(sessionCount, 'this session');
   if (lifetime) {
-    lifetime.textContent = `${stored.lifetimeFilteredCount} filtered all time`;
+    lifetime.textContent = filteredCountLabel(normalizedFilteredCount(stored.lifetimeFilteredCount), 'all time');
   }
 }
 

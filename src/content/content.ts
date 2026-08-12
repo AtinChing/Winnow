@@ -17,11 +17,13 @@ if (!window.__winnowInitialized) {
   let settings: Settings;
   let adapter: ChatAdapter;
   let observer: MutationObserver | undefined;
+  let attachedContainer: Element | undefined;
   let findTimer: ReturnType<typeof setTimeout> | undefined;
   let runId = 0;
   let pending = new Set<Element>();
+  let processScheduled = false;
   let actions: DomActions | undefined;
-  const pipeline = new Pipeline();
+  let pipeline = new Pipeline();
 
   async function enabled(): Promise<boolean> {
     settings = await getSettings();
@@ -29,53 +31,71 @@ if (!window.__winnowInitialized) {
   }
 
   function process(): void {
+    processScheduled = false;
     if (!actions) return;
     const nodes = [...pending];
     pending.clear();
-    let delta = 0;
+    let filteredCount = 0;
     for (const node of nodes) {
+      if (!node.isConnected || !attachedContainer?.contains(node)) {
+        actions.reveal(node);
+        continue;
+      }
       const wasBlocked = actions.isBlocked(node);
       actions.reset(node);
       const ctx = adapter.extract(node);
-      if (!ctx.text) {
-        if (wasBlocked) delta--;
-        continue;
-      }
+      if (!ctx.text) continue;
       const result = pipeline.check(ctx, settings);
       if (result.blocked) {
         actions.block(node, result.reason ?? 'filtered');
-        if (!wasBlocked) delta++;
-      } else if (wasBlocked) {
-        delta--;
+        if (!wasBlocked) filteredCount++;
       }
     }
-    if (delta) {
-      chrome.runtime.sendMessage({ type: 'filtered', delta }).catch(() => undefined);
+    if (filteredCount) {
+      chrome.runtime.sendMessage({ type: 'filtered', count: filteredCount }).catch(() => undefined);
     }
   }
 
-  function queue(node: Node): void {
-    if (adapter.isMessageNode(node)) pending.add(node);
-    if (node instanceof Element) {
-      node.querySelectorAll('*').forEach((child) => {
-        if (adapter.isMessageNode(child)) pending.add(child);
-      });
-    }
+  function scheduleProcess(): void {
+    if (processScheduled) return;
+    processScheduled = true;
     queueMicrotask(process);
   }
 
+  function queueMessagesWithin(node: Node): void {
+    for (const message of adapter.messageNodesWithin(node)) pending.add(message);
+    if (pending.size) scheduleProcess();
+  }
+
+  function queueContainingMessage(node: Node): void {
+    let element = node instanceof Element ? node : node.parentElement;
+    while (element && element !== attachedContainer) {
+      const isMessage: boolean = adapter.isMessageNode(element);
+      if (isMessage) {
+        pending.add(element);
+        scheduleProcess();
+        return;
+      }
+      element = element.parentElement;
+    }
+  }
+
   function attach(container: Element): void {
+    if (container === attachedContainer && observer) return;
     observer?.disconnect();
+    actions?.cleanupOutside(container);
+    attachedContainer = container;
     observer = new MutationObserver((records) => {
       records.forEach((record) => {
-        record.addedNodes.forEach(queue);
-        if (record.type === 'characterData') {
-          queue(record.target.parentElement ?? record.target);
+        if (record.type === 'childList') {
+          record.addedNodes.forEach(queueMessagesWithin);
         }
+        queueContainingMessage(record.target);
       });
+      actions?.cleanupOutside(container);
     });
     observer.observe(container, { childList: true, subtree: true, characterData: true });
-    container.querySelectorAll('*').forEach(queue);
+    queueMessagesWithin(container);
   }
 
   function stopFiltering(): void {
@@ -86,7 +106,9 @@ if (!window.__winnowInitialized) {
     }
     observer?.disconnect();
     observer = undefined;
+    attachedContainer = undefined;
     pending.clear();
+    processScheduled = false;
   }
 
   async function start(): Promise<void> {
@@ -104,12 +126,19 @@ if (!window.__winnowInitialized) {
 
     actions ??= new DomActions();
     adapter = getAdapter(location.hostname);
+    pipeline = new Pipeline();
 
     const find = (): void => {
       if (activeRun !== runId) return;
       const container = adapter.findContainer();
       if (container) attach(container);
-      else findTimer = setTimeout(find, 1000);
+      else if (attachedContainer && !attachedContainer.isConnected) {
+        actions?.cleanupOutside(attachedContainer);
+        observer?.disconnect();
+        observer = undefined;
+        attachedContainer = undefined;
+      }
+      findTimer = setTimeout(find, 1000);
     };
     find();
   }

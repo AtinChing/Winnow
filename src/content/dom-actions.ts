@@ -3,7 +3,6 @@ const REASON_ATTR = 'data-winnow-reason';
 const PLACEHOLDER_ATTR = 'data-winnow-placeholder';
 
 export class DomActions {
-  private count = 0;
   private readonly badge: HTMLButtonElement;
   private readonly placeholders = new Map<Element, HTMLElement>();
 
@@ -66,13 +65,12 @@ export class DomActions {
     show.onclick = (event) => {
       event.preventDefault();
       event.stopPropagation();
-      if (this.reveal(node)) this.reportDelta(-1);
+      this.reveal(node);
     };
 
     placeholder.append(label, show);
     item.insertAdjacentElement('afterend', placeholder);
     this.placeholders.set(node, placeholder);
-    this.count++;
     this.renderBadge();
   }
 
@@ -97,7 +95,6 @@ export class DomActions {
     }
 
     if (updateCount && hadPlaceholder) {
-      this.count = Math.max(0, this.count - 1);
       this.renderBadge();
     }
 
@@ -105,11 +102,26 @@ export class DomActions {
   }
 
   revealAll(): void {
-    const n = this.placeholders.size;
     for (const node of [...this.placeholders.keys()]) this.reveal(node, false);
-    this.count = 0;
     this.renderBadge();
-    if (n) this.reportDelta(-n);
+  }
+
+  /** Drop entries whose message or placeholder was removed or moved by the host chat. */
+  cleanupOutside(container: Element): number {
+    let cleaned = 0;
+    for (const [node, placeholder] of [...this.placeholders]) {
+      if (
+        !node.isConnected ||
+        !container.contains(node) ||
+        !placeholder.isConnected ||
+        placeholder.previousElementSibling !== node
+      ) {
+        this.reveal(node, false);
+        cleaned++;
+      }
+    }
+    if (cleaned) this.renderBadge();
+    return cleaned;
   }
 
   isBlocked(node: Element): boolean {
@@ -117,24 +129,20 @@ export class DomActions {
   }
 
   getCount(): number {
-    return this.count;
+    return this.placeholders.size;
   }
 
   destroy(): void {
     // Disable path: restore messages and remove chrome without rewriting session stats.
     for (const node of [...this.placeholders.keys()]) this.reveal(node, false);
-    this.count = 0;
     this.badge.remove();
   }
 
-  private reportDelta(delta: number): void {
-    chrome.runtime.sendMessage({ type: 'filtered', delta }).catch(() => undefined);
-  }
-
   private renderBadge(): void {
-    this.badge.textContent = this.count
-      ? `Winnow: ${this.count} filtered`
+    const count = this.placeholders.size;
+    this.badge.textContent = count
+      ? `Winnow: ${count} currently hidden`
       : 'Winnow';
-    this.badge.style.display = this.count ? 'block' : 'none';
+    this.badge.style.display = count ? 'block' : 'none';
   }
 }

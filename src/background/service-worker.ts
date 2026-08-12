@@ -1,7 +1,11 @@
 import { defaultSettings, getSettings } from '../shared/settings';
-import { adjustFilteredSessionCount, resetFilteredSessionCount } from '../shared/session-stats';
+import { enabledSupportedOrigins, matchesForSupportedOrigins } from '../shared/origins';
+import { FilteredCountRecorder, isFilteredCountMessage } from '../shared/filtered-counts';
+import { incrementFilteredSessionCount, resetFilteredSessionCount } from '../shared/session-stats';
 
 const CONTENT_SCRIPT_ID = 'winnow-content';
+const settingsArea = chrome.storage.sync ?? chrome.storage.local;
+const filteredCounts = new FilteredCountRecorder(settingsArea, incrementFilteredSessionCount);
 
 const CONTENT_SETTINGS_KEYS = [
   'enabledOrigins',
@@ -11,10 +15,6 @@ const CONTENT_SETTINGS_KEYS = [
   'customBlocklist',
   'allowlist'
 ] as const;
-
-function matchesForOrigins(origins: string[]): string[] {
-  return origins.map((origin) => `${origin}/*`);
-}
 
 function contentSettingsChanged(changes: Record<string, chrome.storage.StorageChange>): boolean {
   return CONTENT_SETTINGS_KEYS.some((key) => key in changes);
@@ -27,16 +27,14 @@ function settingsStorageAreaName(area: string): boolean {
 
 async function enabledOrigins(): Promise<string[]> {
   const settings = await getSettings();
-  return Object.entries(settings.enabledOrigins)
-    .filter(([, enabled]) => enabled)
-    .map(([origin]) => origin);
+  return enabledSupportedOrigins(settings.enabledOrigins);
 }
 
 async function syncContentScripts(): Promise<void> {
   if (!chrome.scripting?.registerContentScripts) return;
 
   const origins = await enabledOrigins();
-  const matches = matchesForOrigins(origins);
+  const matches = matchesForSupportedOrigins(origins);
 
   try {
     await chrome.scripting.unregisterContentScripts({ ids: [CONTENT_SCRIPT_ID] });
@@ -100,16 +98,17 @@ async function bootstrapContentScripts(): Promise<void> {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const area = chrome.storage.sync ?? chrome.storage.local;
-  const existing = await area.get();
-  if (Object.keys(existing).length === 0) await area.set(defaultSettings);
+  const existing = await settingsArea.get();
+  if (Object.keys(existing).length === 0) await settingsArea.set(defaultSettings);
   await resetFilteredSessionCount();
   await bootstrapContentScripts();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  void resetFilteredSessionCount();
-  void bootstrapContentScripts();
+  void (async () => {
+    await resetFilteredSessionCount();
+    await bootstrapContentScripts();
+  })();
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
@@ -119,7 +118,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     if (changes.enabledOrigins) {
       const previous = (changes.enabledOrigins.oldValue ?? {}) as Record<string, boolean>;
       const next = (changes.enabledOrigins.newValue ?? {}) as Record<string, boolean>;
-      const newlyEnabled = Object.keys(next).filter((origin) => next[origin] && !previous[origin]);
+      const newlyEnabled = enabledSupportedOrigins(next).filter((origin) => previous[origin] !== true);
 
       await syncContentScripts();
       if (newlyEnabled.length) await injectIntoOrigins(newlyEnabled);
@@ -131,17 +130,15 @@ chrome.storage.onChanged.addListener((changes, area) => {
   })();
 });
 
-chrome.runtime.onMessage.addListener((message: { type?: string; delta?: number }) => {
-  if (message.type !== 'filtered' || typeof message.delta !== 'number' || message.delta === 0) return;
-  const delta = message.delta;
-  void (async () => {
-    const area = chrome.storage.sync ?? chrome.storage.local;
-    const current = await area.get({ lifetimeFilteredCount: 0 });
-    await area.set({
-      lifetimeFilteredCount: Math.max(0, (current.lifetimeFilteredCount as number) + delta)
-    });
-    await adjustFilteredSessionCount(delta);
-  })();
+chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) => {
+  if (!isFilteredCountMessage(message)) return;
+
+  void filteredCounts.record(message.count).then(
+    () => sendResponse({ ok: true }),
+    () => sendResponse({ ok: false })
+  );
+  // Keep the service-worker event alive until both cumulative writes finish.
+  return true;
 });
 
 void bootstrapContentScripts();

@@ -71,6 +71,11 @@
       input[type='checkbox'] {
         accent-color: var(--accent);
       }
+      #site-status {
+        margin: -3px 0 8px;
+        color: var(--muted);
+        font-size: 12px;
+      }
     </style>
   </head>
   <body>
@@ -79,6 +84,7 @@
       <span>on-device</span>
     </header>
     <label><input id="enabled" type="checkbox" /> Filter this site</label>
+    <p id="site-status" role="status" hidden></p>
     <label>
       Sensitivity
       <select id="sensitivity">
