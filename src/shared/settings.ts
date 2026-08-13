@@ -1,4 +1,5 @@
 export type Sensitivity = 'low' | 'medium' | 'high';
+export type MLCategory = 'harassment' | 'threat' | 'identity_hate' | 'sexual_harassment' | 'self_harm' | 'toxicity';
 
 export interface Thresholds {
   floodMessages: number;
@@ -18,6 +19,8 @@ export interface Settings {
   filters: { flood: boolean; duplicate: boolean; links: boolean; emotesCaps: boolean; wordlist: boolean; ml: boolean };
   sensitivity: Sensitivity;
   advancedThresholds: Partial<Thresholds>;
+  mlCategories: Record<MLCategory, boolean>;
+  mlThresholds: Partial<Record<MLCategory, number>>;
   customBlocklist: string[];
   allowlist: string[];
   lifetimeFilteredCount: number;
@@ -33,7 +36,10 @@ export const defaultSettings: Settings = {
   enabledOrigins: {},
   filters: { flood: true, duplicate: true, links: true, emotesCaps: true, wordlist: true, ml: false },
   sensitivity: 'medium',
-  advancedThresholds: {}, customBlocklist: [], allowlist: [], lifetimeFilteredCount: 0
+  advancedThresholds: {},
+  mlCategories: { harassment: true, threat: true, identity_hate: false, sexual_harassment: false, self_harm: false, toxicity: false },
+  mlThresholds: {},
+  customBlocklist: [], allowlist: [], lifetimeFilteredCount: 0
 };
 
 /** Return a copy so callers cannot accidentally alter the preset definitions. */
@@ -122,7 +128,14 @@ export async function getSettings(): Promise<Settings> {
   const settings = {
     ...defaultSettings,
     ...stored,
-    filters: { ...defaultSettings.filters, ...stored.filters }
+    filters: { ...defaultSettings.filters, ...stored.filters },
+    mlCategories: { ...defaultSettings.mlCategories, ...stored.mlCategories },
+    mlThresholds: Object.fromEntries(
+      Object.entries(stored.mlThresholds ?? {}).filter((entry): entry is [MLCategory, number] =>
+        entry[0] in defaultSettings.mlCategories &&
+        typeof entry[1] === 'number' && Number.isFinite(entry[1]) && entry[1] >= 0.5 && entry[1] <= 0.999
+      )
+    )
   } as Settings;
 
   return {

@@ -17,8 +17,8 @@ The release candidate must satisfy every gate below:
 5. Thresholds are tuned on validation data only and prioritize precision. Final held-out results are evaluated once after selection. Each category can abstain/allow instead of forcing a block.
 6. Reports include per-category precision, recall, F1, PR-AUC, ROC-AUC when defined, Brier score, expected calibration error, confusion counts, natural-prevalence and challenge results, source-held-out behavior, sample sizes, subgroup slices when the source provides them, artifact size, initialization time, and median/p95 inference latency.
 7. Exact normalized duplicates cannot cross split boundaries. Near-duplicate clusters detected by token shingles are grouped before split assignment. The pipeline fails on cross-split leakage, schema changes, or source checksum changes.
-8. The checked-in artifact is at most 1 MiB before bundling and the ML worker is at most 1.5 MiB uncompressed. Warm single-message median must be under 10 ms and p95 under 30 ms on the development Apple Silicon machine. Queue overload, timeout, worker failure, or unsupported language must visibly fail open to deterministic filters.
-9. Chromium, Firefox, and Safari builds contain the worker and identical model version. Firefox lint/package, Safari resource sync, typecheck, unit/integration tests, privacy scan, artifact integrity check, and a deterministic evaluation smoke all pass.
+8. The checked-in artifact is at most 1 MiB before bundling and the shared background runtime is at most 1.5 MiB uncompressed. Warm single-message median must be under 10 ms and p95 under 30 ms on the development Apple Silicon machine. Queue overload, timeout, background failure, or unsupported language must visibly fail open to deterministic filters.
+9. Chromium, Firefox, and Safari builds contain the identical packaged model version. Firefox lint/package, Safari resource sync, typecheck, unit/integration tests, privacy scan, artifact integrity check, and a deterministic evaluation smoke all pass.
 
 ## Moderation policy and taxonomy
 
@@ -28,10 +28,10 @@ The classifier predicts related labels rather than a single moral judgment. A me
 | --- | --- | --- | --- | --- |
 | `harassment` | Direct insult, belittling, or abusive targeting of a person/group | criticism of an action; benign profanity; consensual banter where context is unavailable and language is not unambiguously abusive | on | “targeted harassment” |
 | `threat` | Credible-sounding or wished violence directed at a person/group | game violence, fiction, news/reporting, self-defense discussion, non-directed idioms | on | “threatening language” |
-| `identity_hate` | Dehumanization, exclusion, inferiority, or abuse targeting a protected/social identity | identity mentions, equity discussion, counterspeech, reclaimed terms without abusive proposition | on | “identity-based abuse” |
+| `identity_hate` | Dehumanization, exclusion, inferiority, or abuse targeting a protected/social identity | identity mentions, equity discussion, counterspeech, reclaimed terms without abusive proposition | experimental/off; final recall 0.004 | “identity-based abuse” |
 | `sexual_harassment` | Unwanted sexual targeting, coercive sexual comments, or sexualized abuse directed at someone | consensual adult sexual discussion, health education, neutral anatomy, non-targeted profanity | off until explicitly enabled because public-source coverage is small | “sexual harassment” |
-| `self_harm` | Encouragement, instruction, coercion, or celebration of self-harm/suicide directed at a person | support-seeking, self-disclosure, recovery, crisis support, prevention and news/reporting | on | “self-harm encouragement” |
-| `toxicity` | Broad abusive or severely disruptive content that meets the source policy | ordinary disagreement, criticism, frustration, profanity alone, identity mentions | on | “toxic language” |
+| `self_harm` | Encouragement, instruction, coercion, or celebration of self-harm/suicide directed at a person | support-seeking, self-disclosure, recovery, crisis support, prevention and news/reporting | experimental/off; source label is broader than encouragement | “self-harm encouragement” |
+| `toxicity` | Broad abusive or severely disruptive content that meets the source policy | ordinary disagreement, criticism, frustration, profanity alone, identity mentions | experimental/off; evaluation source shift | “toxic language” |
 
 Precedence is deterministic filters first, because those rules are explicit and cheap. ML runs only when its master toggle is enabled and no deterministic rule already blocked the message. If several ML labels pass threshold, the most severe enabled category wins: threat, self-harm encouragement, identity abuse, sexual harassment, targeted harassment, then general toxicity. Raw scores are not shown in chat because they invite false precision; settings explain the probabilistic limitation.
 
@@ -74,19 +74,19 @@ Every attempt is appended to `ml/config/experiments.json` with config, seed, env
 
 ## Browser architecture
 
-`BrowserToxicityClassifier` owns one lazy dedicated classic Worker per content-script frame. The model is compiled into that worker bundle, so loading it causes no runtime request. A versioned protocol supports init, classify, cancel, and dispose. The client provides:
+The learned model lives once in the extension's shared background execution context: the MV3 service Worker in Chrome/Safari and the same MV3 background bundle in Firefox. Each content-script frame owns only a small `BrowserToxicityClassifier` client and exchanges versioned extension-internal messages. Chat text crosses neither a page boundary nor a network boundary. This avoids both a large model per injected frame and a simultaneous main-thread/Worker fallback copy. The client provides:
 
 - a bounded FIFO queue and fail-open overload result;
 - normalized-text LRU results;
 - in-flight deduplication;
 - per-request timeout and cancellation;
-- worker error recovery with one retry and an asynchronous local learned-inference fallback;
+- background/protocol failure handling that allows the message through to deterministic filters;
 - status transitions (`idle`, `loading`, `ready`, `unavailable`, `error`);
 - shutdown when filtering is disabled.
 
 The content script keeps messages visible until classification completes. Every node evaluation has a generation and normalized-text fingerprint. A late response is discarded if the node was edited, removed, revealed, disabled, moved to another container, or superseded by a newer run. Cumulative counts use the last-counted fingerprint so async retries/settings refreshes cannot double-count the same hidden message.
 
-The worker URL is produced by `runtime.getURL` and is the only web-accessible ML resource. The generated model module is not separately web-accessible. The manifest restricts resource matching to supported web origins when practical; current broad host support requires `<all_urls>` until origin registration is narrowed in a later release.
+The model is compiled only into the non-web-accessible background bundle. One artifact object and one lazily decoded 196,608-byte `Int8Array` exist per live background context; clients retain only normalized-text LRU entries and request state. MV3 may unload and recreate that context, but cannot create one model per page frame. The verified release build is 282,143 bytes for the background bundle and 32,721 bytes for the content bundle. The build privacy check also fails if a model-weight prefix appears in the content bundle. These are bundle/structural measurements, not browser heap measurements.
 
 ## Settings and accessibility
 
@@ -98,9 +98,9 @@ Local correction logging is deferred in this release. Storing raw chat text crea
 
 ## Threat model and failure behavior
 
-Protected assets are chat text and user configuration. Threats include accidental telemetry, remote model loading, compromised dependency/runtime code, page scripts spoofing worker messages, stale results hiding changed content, model extraction, and denial of service from chat floods. Mitigations are no network APIs in runtime bundles, no third-party inference runtime, typed request IDs, worker object-channel communication rather than window messages, bundled integrity checks, bounded work/cache/text length, generation checks, conservative thresholds, and fail-open behavior.
+Protected assets are chat text and user configuration. Threats include accidental telemetry, remote model loading, compromised dependency/runtime code, page scripts spoofing messages, stale results hiding changed content, model extraction, and denial of service from chat floods. Mitigations are no network APIs in runtime bundles, no third-party inference runtime, extension-internal typed request IDs rather than page/window messages, bundled integrity checks, bounded work/cache/text length, generation checks, conservative thresholds, and fail-open behavior.
 
-The model artifact is not secret; web-accessible worker code can be inspected. Integrity checks protect build drift, not a malicious browser/profile with filesystem access. If initialization, decoding, protocol negotiation, language support, queue capacity, or deadline fails, deterministic filters continue and ML allows the message.
+The model artifact is not secret; packaged extension code can be inspected. Integrity checks protect build drift, not a malicious browser/profile with filesystem access. If initialization, decoding, protocol negotiation, language support, queue capacity, or deadline fails, deterministic filters continue and ML allows the message.
 
 ## Primary sources and decisions
 

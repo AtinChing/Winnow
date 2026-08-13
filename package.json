@@ -20,8 +20,9 @@
     "test:e2e:install": "playwright install chromium",
     "verify:package": "node scripts/verify-packages.mjs",
     "verify:privacy": "node scripts/verify-privacy.mjs",
-    "check": "npm run test:coverage && npm run build:firefox && npm run build:safari && npm run verify:package && npm run verify:privacy",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:ml": "npm run build && node scripts/verify-ml-runtime.mjs",
+    "check": "npm run test:coverage && npm run build:firefox && npm run build:safari && npm run verify:package && npm run verify:privacy && node scripts/verify-ml-runtime.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
