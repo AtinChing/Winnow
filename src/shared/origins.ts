@@ -32,5 +32,9 @@ export function enabledSupportedOrigins(origins: Record<string, boolean>): strin
 }
 
 export function matchesForSupportedOrigins(origins: string[]): string[] {
-  return origins.map((origin) => `${origin}/*`);
+  return [...new Set(origins.map((origin) => {
+    const url = new URL(origin);
+    // WebExtension match patterns do not accept ports; a host pattern covers every port.
+    return `${url.protocol}//${url.hostname}/*`;
+  }))];
 }

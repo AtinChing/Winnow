@@ -2,6 +2,10 @@ node_modules/
 dist/
 dist-firefox/
 web-ext-artifacts/
+coverage/
+playwright-report/
+test-results/
+.playwright/
 *.log
 safari/Winnow Extension/Resources/**
 !safari/Winnow Extension/Resources/.gitkeep

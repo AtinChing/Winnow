@@ -6,7 +6,7 @@ Supports **Chrome** (and other Chromium browsers), **Firefox**, and **Safari** o
 
 ## Install in Chrome
 
-1. Install dependencies with `npm install`.
+1. Install dependencies with `npm install` (Node 20.19+ or Node 22.12+).
 2. Build the extension with `npm run build`.
 3. Open `chrome://extensions`, turn on Developer mode, and choose **Load unpacked**.
 4. Select the generated `dist` folder.
@@ -38,6 +38,18 @@ For quick unsigned testing you can also load the `dist` folder directly via Safa
 
 ## Development
 
-Run `npm test` for unit tests or `npm run build` to create a loadable Chromium/Firefox web extension. Use `npm run build:firefox` or `npm run build:safari` when packaging for those browsers.
+Use Node 20.19+ or 22.12+ and install exact locked dependencies with `npm ci` in CI or a clean checkout.
+
+- `npm test` runs the fast unit and DOM/extension integration suite.
+- `npm run test:coverage` applies the repository coverage thresholds.
+- `npm run test:e2e:install` installs the pinned Chromium binary once; `npm run test:e2e` loads the actual built MV3 extension against a loopback-only synthetic chat.
+- `npm run check` mirrors the non-browser CI gates: typecheck, coverage, all browser builds, artifact parity, and privacy verification.
+- `npm run package:firefox && npm run verify:package` additionally verifies the ZIP excludes maps and build stamps.
+- `npm run lint:firefox` runs the pinned Firefox validator.
+- `npm run clean` removes generated builds, archives, coverage, and browser reports.
+
+See [`docs/verification.md`](docs/verification.md) for architecture, test boundaries, browser matrix, fixture policy, and troubleshooting.
+
+The repository's synthetic site fixtures contain only the minimal adapter hierarchy and selectors. When a supported site changes markup, update its fixture and contract test together; never commit a full captured chat page or real messages.
 
 The extension is completely client-side, makes no network requests, and stores its settings in the browser’s extension storage.

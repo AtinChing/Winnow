@@ -1,0 +1,56 @@
+import ts from 'typescript';
+import { readFile, readdir } from 'node:fs/promises';
+import { dirname, extname, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+async function files(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(entries.map(async (entry) => {
+    const path = resolve(directory, entry.name);
+    return entry.isDirectory() ? files(path) : [path];
+  }));
+  return nested.flat();
+}
+
+const forbiddenCalls = new Set(['fetch', 'importScripts']);
+const forbiddenConstructors = new Set(['XMLHttpRequest', 'WebSocket', 'EventSource']);
+const violations = [];
+for (const path of (await files(resolve(root, 'src'))).filter((path) => extname(path) === '.ts')) {
+  const source = ts.createSourceFile(path, await readFile(path, 'utf8'), ts.ScriptTarget.Latest, true);
+  const visit = (node) => {
+    if (ts.isCallExpression(node)) {
+      const name = ts.isIdentifier(node.expression)
+        ? node.expression.text
+        : ts.isPropertyAccessExpression(node.expression) ? node.expression.name.text : undefined;
+      if (name && (forbiddenCalls.has(name) || name === 'sendBeacon')) violations.push([path, name]);
+    }
+    if (ts.isNewExpression(node) && ts.isIdentifier(node.expression) && forbiddenConstructors.has(node.expression.text)) {
+      violations.push([path, node.expression.text]);
+    }
+    if (ts.isStringLiteralLike(node) && /^https?:\/\//i.test(node.text)) violations.push([path, 'remote URL']);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+}
+
+const bundleFiles = (await files(resolve(root, 'dist'))).filter((path) => extname(path) === '.js');
+const networkToken = /\b(fetch|importScripts|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/;
+const remoteUrl = /https?:\/\/[^\s'"`]+/i;
+for (const path of bundleFiles) {
+  const code = await readFile(path, 'utf8');
+  if (networkToken.test(code)) violations.push([path, 'network primitive in bundle']);
+  if (remoteUrl.test(code)) violations.push([path, 'remote URL in bundle']);
+}
+
+const modelExtensions = new Set(['.onnx', '.tflite', '.wasm', '.bin', '.safetensors', '.pt']);
+for (const path of await files(resolve(root, 'dist'))) {
+  if (modelExtensions.has(extname(path))) violations.push([path, 'unexpected model/data payload']);
+}
+
+if (violations.length) {
+  for (const [path, reason] of violations) console.error(`${relative(root, path)}: ${reason}`);
+  throw new Error('Privacy verification found unexpected runtime network/model behavior');
+}
+console.log(`Verified ${bundleFiles.length} runtime bundles: no outbound network primitives, remote URLs, or model downloads.`);
