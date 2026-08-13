@@ -7,9 +7,21 @@ Supports **Chrome** (and other Chromium browsers), **Firefox**, and **Safari** o
 ## Install in Chrome
 
 1. Install dependencies with `npm install` (Node 20.19+ or Node 22.12+).
-2. Build the extension with `npm run build`.
+2. Build the Chrome extension with `npm run build:chrome`.
 3. Open `chrome://extensions`, turn on Developer mode, and choose **Load unpacked**.
 4. Select the generated `dist` folder.
+
+`dist/manifest.json` is the root manifest Chrome expects for **Load unpacked**. The
+browser test uses that exact generated directory—not a test-only fixture—and exercises
+the service worker, popup, storage, dynamic content-script registration, filtering,
+reveal controls, settings changes, and offline-only ML inference.
+
+For a distributable archive, run `npm run package:chrome`. It creates
+`chrome-artifacts/winnow-<version>-chrome.zip` with `manifest.json` at the archive root,
+ready to upload to the Chrome Web Store or unzip and load via **Load unpacked**.
+Run `npm run test:chrome` for the complete release smoke: it packages and verifies the
+ZIP, extracts it into a disposable directory, and loads that extracted directory via
+the same browser mechanism as Chrome's **Load unpacked** flow.
 
 Winnow starts dormant on every site. Use its toolbar popup to enable filtering for the current site. The content script is injected only for origins you enable (including nested chat iframes such as YouTube Live).
 
@@ -42,11 +54,12 @@ Use Node 20.19+ or 22.12+ and install exact locked dependencies with `npm ci` in
 
 - `npm test` runs the fast unit and DOM/extension integration suite.
 - `npm run test:coverage` applies the repository coverage thresholds.
-- `npm run test:e2e:install` installs the pinned Chromium binary once; `npm run test:e2e` loads the actual built MV3 extension against a loopback-only synthetic chat.
+- `npm run test:e2e:install` installs the pinned extension-capable Chromium binary once; `npm run test:e2e` loads the exact `dist` directory accepted by Chrome's **Load unpacked** flow against a loopback-only synthetic chat.
+- `npm run test:chrome` builds the unpacked Chrome directory, creates and verifies the distributable ZIP byte-for-byte, extracts it, then loads the extracted release in the browser smoke.
 - `npm run check` mirrors the non-browser CI gates: typecheck, coverage, all browser builds, artifact parity, and privacy verification.
 - `npm run package:firefox && npm run verify:package` additionally verifies the ZIP excludes maps and build stamps.
 - `npm run lint:firefox` runs the pinned Firefox validator.
-- `npm run clean` removes generated builds, archives, coverage, and browser reports.
+- `npm run clean` removes generated browser builds, Chrome/Firefox archives, coverage, and browser reports.
 
 See [`docs/verification.md`](docs/verification.md) for architecture, test boundaries, browser matrix, fixture policy, and troubleshooting.
 

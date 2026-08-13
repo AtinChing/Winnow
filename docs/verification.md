@@ -20,6 +20,18 @@ The unit and integration suites never depend on Twitch, YouTube, Kick, or anothe
 
 CI builds the shared Chromium output, validates and archives the Firefox derivative, synchronizes the Safari wrapper resources, and runs Chromium E2E. Firefox and Safari native automation are outside the deterministic CI smoke scope: Firefox MV3 background behavior is covered by controller integration tests plus `web-ext lint`, while Safari native wrapper launch requires macOS/Xcode signing. Package parity checks ensure both derivatives contain the same web-extension resources.
 
+The Chrome release path has two outputs with one source of truth:
+
+- `dist/` is the unpacked MV3 extension selected in `chrome://extensions` via **Load unpacked**.
+- `chrome-artifacts/winnow-<version>-chrome.zip` is the distributable archive with the contents of `dist/` at the ZIP root.
+
+`npm run verify:chrome` rejects missing MV3/service-worker/popup/icon resources, unsafe
+archive paths, source maps, unexpected entry drift, or any byte difference between the
+ZIP and `dist`. `npm run test:chrome` then extracts that verified ZIP into a disposable
+directory, launches the extracted release as an extension in a clean persistent browser
+profile, and removes the temporary extraction. CI uploads the ZIP as a reviewable
+workflow artifact.
+
 Coverage includes reachable authored TypeScript. Four entrypoint files are excluded because they only bind browser globals and immediately invoke covered controllers. Generated bundles, native wrapper code, fixtures, and test harnesses are not product TypeScript and are not in the coverage denominator. New logic should be placed outside bootstraps and tested directly; thresholds are a floor, not a target.
 
 ## Troubleshooting

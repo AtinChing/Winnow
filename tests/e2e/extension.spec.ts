@@ -50,8 +50,10 @@ async function addMessages(context: BrowserContext, texts: string[]): Promise<vo
   }, texts);
 }
 
-test('loads the actual MV3 extension and filters a deterministic local chat offline', async ({}, testInfo) => {
-  const extensionPath = resolve(process.cwd(), 'dist');
+test('loads the exact Chrome Load unpacked directory and filters a deterministic local chat offline', async ({}, testInfo) => {
+  const extensionPath = process.env.WINNOW_EXTENSION_PATH
+    ? resolve(process.env.WINNOW_EXTENSION_PATH)
+    : resolve(process.cwd(), 'dist');
   const context = await chromium.launchPersistentContext(testInfo.outputPath('profile'), {
     channel: 'chromium',
     headless: true,

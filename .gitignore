@@ -10,6 +10,7 @@ ml/experiments/runs/
 *.parquet
 dist/
 dist-firefox/
+chrome-artifacts/
 web-ext-artifacts/
 coverage/
 playwright-report/
