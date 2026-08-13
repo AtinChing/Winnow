@@ -70,7 +70,7 @@ Winnow does not infer user demographics. DICES contains rater demographic fields
 
 ## Runtime measurements
 
-On the development Apple Silicon host, bundled browser-target JavaScript executed in Node 22 initialized in 42.6 ms and scored one warm message at median 0.050 ms / p95 0.140 ms over 1,000 iterations. The Python proxy measured 0.268 ms median / 0.424 ms p95. The verified extension build places the model only in the 282,143-byte shared background bundle; the per-frame content bundle is 32,721 bytes and a build assertion rejects duplicated weights there. The lazily decoded coefficient array is 196,608 bytes and exists once per live extension background context. These are local timing and bundle/structure measurements, not mobile, browser-heap, or production-browser claims. Cross-browser packaging and the Issue 6 browser harness provide integration coverage.
+On the development Apple Silicon host, bundled browser-target JavaScript executed in Node 22 initialized in 42.6 ms and scored one warm message at median 0.050 ms / p95 0.140 ms over 1,000 iterations. The Python proxy measured 0.268 ms median / 0.424 ms p95. The verified 1.0.1 extension build places the model only in the 284,121-byte shared background bundle; the per-frame content bundle is 37,546 bytes and a build assertion rejects duplicated weights there. The lazily decoded coefficient array is 196,608 bytes and exists once per live extension background context. These are local timing and bundle/structure measurements, not mobile, browser-heap, or production-browser claims. Cross-browser packaging and the Issue 6 browser harness provide integration coverage.
 
 ## Privacy, safety, and limitations
 
