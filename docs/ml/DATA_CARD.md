@@ -13,7 +13,7 @@ This pipeline supports an English live-chat text classifier with narrow, indepen
 | DICES-350 | `b5596d9edd585361967991a591abc7b11fb1f7a3` | CC-BY-4.0 | grouped diverse-rater source and limited mapped examples |
 | HateXplain | `01d742279dac941981f53806154481c0e15ee686` | official repository MIT | final source-held-out evaluation only; no weight derivation |
 | Winnow policy synthetic v1 | repository code | project license | 140 train-only narrow positive/hard-negative/obfuscation templates |
-| Winnow challenge v1 | repository fixture | project license | 60 hand-authored final stress cases; never trained |
+| Winnow challenge v1 | repository fixture | project license | 60 hand-authored model-selection stress cases; never trained, not independent evidence |
 
 Official links and attribution are in `datasets.json` and `THIRD_PARTY_DATA.md`. Download adapters enforce byte sizes and SHA-256. Raw rows, caches, checkpoints, and processed text are ignored.
 
@@ -37,7 +37,7 @@ Processed output contains 153,845 train, 24,858 validation, and 45,177 final exa
 
 Training positives: harassment 13,134; threat 4,307; identity hate 14,815; sexual harassment 156; self-harm-risk signal 432; toxicity 28,106. Validation has only 4 sexual-harassment and 20 self-harm positives; final has 9 and 31. Those counts are inadequate for robust narrow-category claims. DICES final category-mapped support is too small for demographic error-rate reporting.
 
-Sources skew toward historical news comments, adversarial AI prompts/responses, social posts, and synthetic policy phrases—not current live chat. English/dialect/context coverage is incomplete. HateXplain shows major cross-source toxicity shift. Public labels encode annotator/policy judgments and can reproduce bias. The challenge set includes benign profanity, gaming/fiction violence, quotes/reporting, negation, moderation discussion, identity mentions/self-description, counterspeech/reclaimed terms, dialect-sensitive constructions, obfuscation, emoji/caps/usernames/URLs, sexual health/consent, and self-harm support/recovery—but it is small and synthetic.
+Sources skew toward historical news comments, adversarial AI prompts/responses, social posts, and synthetic policy phrases—not current live chat. English/dialect/context coverage is incomplete. HateXplain shows major cross-source toxicity shift. Public labels encode annotator/policy judgments and can reproduce bias. The model-selection challenge set includes benign profanity, gaming/fiction violence, quotes/reporting, negation, moderation discussion, identity mentions/self-description, counterspeech/reclaimed terms, dialect-sensitive constructions, obfuscation, emoji/caps/usernames/URLs, sexual health/consent, and self-harm support/recovery—but it is small, synthetic, and selection-biased because its metrics influenced the candidate choice.
 
 ## Responsible handling
 

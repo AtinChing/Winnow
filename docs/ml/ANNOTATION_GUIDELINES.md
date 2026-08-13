@@ -1,6 +1,6 @@
 # Winnow toxicity annotation guidelines
 
-These guidelines define the repository challenge set and future human review. Potentially upsetting examples belong only in `ml/fixtures/`; normal documentation should describe cases without reproducing abuse.
+These guidelines define the repository model-selection challenge set and future human review. The current fixture influenced candidate selection, so its metrics are selection-biased stress diagnostics rather than independent/final evidence. Potentially upsetting examples belong only in `ml/fixtures/`; normal documentation should describe cases without reproducing abuse.
 
 ## General procedure
 

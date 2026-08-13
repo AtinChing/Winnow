@@ -13,6 +13,8 @@ const safari = resolve(root, 'safari/Winnow Extension/Resources');
 const manifestSource = JSON.parse(await readFile(resolve(root, 'src/manifest.json'), 'utf8'));
 const packageJson = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
 const modelIntegrity = JSON.parse(await readFile(resolve(root, 'src/ml/generated/model-integrity.json'), 'utf8'));
+const modelArtifact = JSON.parse(await readFile(resolve(root, 'src/ml/generated/model-artifact.json'), 'utf8'));
+const weightMarker = Buffer.from(modelArtifact.quantization.weightsBase64.slice(0, 96));
 
 async function files(directory, base = directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -39,6 +41,7 @@ const required = [
   'icons/icon16.png', 'icons/icon48.png', 'icons/icon128.png'
 ];
 const distFiles = await files(dist);
+assert(!distFiles.some((file) => file.endsWith('.map')), 'Chromium build contains source maps');
 for (const file of required) assert(distFiles.includes(file), `Chromium build is missing ${file}`);
 const builtManifest = JSON.parse(await readFile(resolve(dist, 'manifest.json'), 'utf8'));
 assert(JSON.stringify(builtManifest) === JSON.stringify(manifestSource), 'Built manifest differs from source');
@@ -66,11 +69,24 @@ const derived = [
 ];
 for (const output of derived) {
   const outputFiles = (await files(output.directory)).filter((file) => !output.ignored.has(file));
+  assert(!outputFiles.some((file) => file.endsWith('.map')), `${output.name} resources contain source maps`);
   assert(JSON.stringify(outputFiles) === JSON.stringify(distFiles), `${output.name} resource list differs from Chromium`);
   for (const file of distFiles) {
     assert(await digest(resolve(output.directory, file)) === await digest(resolve(dist, file)),
       `${output.name} resource differs: ${file}`);
   }
+}
+
+for (const output of [{ name:'Chromium', directory:dist }, ...derived]) {
+  const outputFiles = (await files(output.directory)).filter((file) => !output.ignored?.has(file));
+  const payloadFiles = [];
+  for (const file of outputFiles) {
+    if ((await readFile(resolve(output.directory, file))).includes(weightMarker)) payloadFiles.push(file);
+  }
+  assert(
+    JSON.stringify(payloadFiles) === JSON.stringify(['background/service-worker.js']),
+    `${output.name} model payload location differs: ${payloadFiles.join(', ') || 'missing'}`
+  );
 }
 
 const artifactDirectory = resolve(root, 'web-ext-artifacts');
@@ -83,6 +99,19 @@ try {
   assert(!archived.some((file) => file.endsWith('.map')), 'Firefox archive contains source maps');
   assert(!archived.some((file) => file.includes('.winnow-')), 'Firefox archive contains build stamps');
   for (const file of required) assert(archived.includes(file), `Firefox archive is missing ${file}`);
+  const archivePayloadFiles = [];
+  for (const file of archived) {
+    const { stdout:contents } = await execFileAsync(
+      'unzip',
+      ['-p', resolve(artifactDirectory, archives[0]), file],
+      { encoding:null, maxBuffer:2_000_000 }
+    );
+    if (Buffer.from(contents).includes(weightMarker)) archivePayloadFiles.push(file);
+  }
+  assert(
+    JSON.stringify(archivePayloadFiles) === JSON.stringify(['background/service-worker.js']),
+    `Firefox archive model payload location differs: ${archivePayloadFiles.join(', ') || 'missing'}`
+  );
 } catch (error) {
   if (error?.code !== 'ENOENT') throw error;
 }

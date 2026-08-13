@@ -9,6 +9,19 @@ interface PendingRequest {
   fallbackText: string;
 }
 
+interface PendingInitialization {
+  timer: ReturnType<typeof setTimeout>;
+  resolve(): void;
+  reject(error: Error): void;
+}
+
+class InitializationTimeoutError extends Error {
+  constructor() {
+    super('Local model initialization timed out');
+    this.name = 'InitializationTimeoutError';
+  }
+}
+
 export interface ClassifierOptions {
   maxQueue?: number;
   cacheSize?: number;
@@ -23,6 +36,7 @@ export interface ClassifierOptions {
 export class BrowserToxicityClassifier implements ToxicityClassifier {
   private state: ClassifierStatus = 'idle';
   private readyPromise?: Promise<void>;
+  private initialization?: PendingInitialization;
   private nextId = 1;
   private readonly pending = new Map<number, PendingRequest>();
   private readonly inFlight = new Map<string, Promise<ClassificationResult>>();
@@ -48,23 +62,33 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
     if (this.state === 'closed') return Promise.reject(new Error('Classifier is closed'));
     if (this.readyPromise) return this.readyPromise;
     this.state = 'loading';
-    this.readyPromise = this.transport(runtimeRequest({ type: 'init' })).then((response) => {
-      if (this.state === 'closed') throw new Error('Classifier is closed');
-      if (
-        response.scope !== ML_PROTOCOL_SCOPE ||
-        response.version !== ML_PROTOCOL_VERSION ||
-        response.type !== 'ready' ||
-        response.modelVersion !== modelRuntime.modelVersion
-      ) {
-        throw new Error('Local model service protocol mismatch');
-      }
-      this.state = 'ready';
-    }).catch((error) => {
-      if (this.state !== 'closed') {
-        this.state = 'unavailable';
-        this.readyPromise = undefined;
-      }
-      throw error;
+    this.readyPromise = new Promise<void>((resolve, reject) => {
+      const initialization: PendingInitialization = {
+        resolve,
+        reject,
+        timer: setTimeout(() => {
+          this.finishInitialization(initialization, new InitializationTimeoutError());
+        }, this.timeoutMs)
+      };
+      this.initialization = initialization;
+      void this.transport(runtimeRequest({ type: 'init' })).then((response) => {
+        if (this.initialization !== initialization) return;
+        if (
+          response.scope !== ML_PROTOCOL_SCOPE ||
+          response.version !== ML_PROTOCOL_VERSION ||
+          response.type !== 'ready' ||
+          response.modelVersion !== modelRuntime.modelVersion
+        ) {
+          this.finishInitialization(initialization, new Error('Local model service protocol mismatch'));
+          return;
+        }
+        this.finishInitialization(initialization);
+      }).catch((error: unknown) => {
+        this.finishInitialization(
+          initialization,
+          error instanceof Error ? error : new Error('Local model initialization failed')
+        );
+      });
     });
     return this.readyPromise;
   }
@@ -81,7 +105,7 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
     const active = this.inFlight.get(key);
     if (active) return this.withCancellation(active, signal, text);
     if (this.inFlight.size >= this.maxQueue) return this.fallback('overloaded', text);
-    const promise = this.request(text, key);
+    const promise = this.request(text, key, Date.now() + this.timeoutMs);
     this.inFlight.set(key, promise);
     void promise.finally(() => this.inFlight.delete(key));
     return this.withCancellation(promise, signal, text);
@@ -90,6 +114,13 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
   shutdown(): void {
     if (this.state === 'closed') return;
     this.state = 'closed';
+    const initialization = this.initialization;
+    if (initialization) {
+      this.initialization = undefined;
+      this.readyPromise = undefined;
+      clearTimeout(initialization.timer);
+      initialization.reject(new Error('Classifier is closed'));
+    }
     for (const [id, pending] of this.pending) {
       clearTimeout(pending.timer);
       pending.resolve(this.fallback('cancelled', pending.fallbackText));
@@ -99,13 +130,18 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
     this.cache.clear();
   }
 
-  private async request(text: string, key: string): Promise<ClassificationResult> {
+  private async request(text: string, key: string, deadline: number): Promise<ClassificationResult> {
     try {
-      await this.ready();
-    } catch {
-      return this.fallback(this.state === 'closed' ? 'cancelled' : 'unavailable', text);
+      await this.withDeadline(this.ready(), deadline);
+    } catch (error) {
+      return this.fallback(
+        this.state === 'closed' ? 'cancelled' : error instanceof InitializationTimeoutError ? 'timeout' : 'unavailable',
+        text
+      );
     }
     if (this.state === 'closed') return this.fallback('cancelled', text);
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) return this.fallback('timeout', text);
     return new Promise<ClassificationResult>((resolve) => {
       const id = this.nextId++;
       const finish = (result: ClassificationResult) => {
@@ -119,7 +155,7 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
       const pending: PendingRequest = {
         resolve: finish,
         fallbackText: text,
-        timer: setTimeout(() => finish(this.fallback('timeout', text)), this.timeoutMs)
+        timer: setTimeout(() => finish(this.fallback('timeout', text)), remainingMs)
       };
       this.pending.set(id, pending);
       // Send only the already normalized/capped text to the extension service so
@@ -128,6 +164,43 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
         if (response.type === 'result' && response.id === id) finish(response.result);
         else finish(this.fallback('unavailable', text));
       }).catch(() => finish(this.fallback('unavailable', text)));
+    });
+  }
+
+  private finishInitialization(initialization: PendingInitialization, error?: Error): void {
+    if (this.initialization !== initialization) return;
+    this.initialization = undefined;
+    clearTimeout(initialization.timer);
+    if (error) {
+      if (this.state !== 'closed') this.state = 'unavailable';
+      this.readyPromise = undefined;
+      initialization.reject(error);
+      return;
+    }
+    if (this.state === 'closed') {
+      this.readyPromise = undefined;
+      initialization.reject(new Error('Classifier is closed'));
+      return;
+    }
+    this.state = 'ready';
+    initialization.resolve();
+  }
+
+  private withDeadline(promise: Promise<void>, deadline: number): Promise<void> {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) return Promise.reject(new InitializationTimeoutError());
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new InitializationTimeoutError()), remainingMs);
+      void promise.then(
+        () => {
+          clearTimeout(timer);
+          resolve();
+        },
+        (error: unknown) => {
+          clearTimeout(timer);
+          reject(error);
+        }
+      );
     });
   }
 

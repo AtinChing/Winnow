@@ -94,6 +94,52 @@ describe('BrowserToxicityClassifier', () => {
     classifier.shutdown();
   });
 
+  it('includes never-resolving initialization in the classification deadline', async () => {
+    vi.useFakeTimers();
+    const transport = vi.fn(() => new Promise<RuntimeResponse>(() => undefined));
+    const classifier = new BrowserToxicityClassifier({ timeoutMs: 25, transport });
+    const pending = classifier.classify('hello there');
+    await vi.advanceTimersByTimeAsync(25);
+    expect((await pending).disposition).toBe('timeout');
+    expect(classifier.status()).toBe('unavailable');
+    expect(transport).toHaveBeenCalledTimes(1);
+    classifier.shutdown();
+  });
+
+  it('shares one bounded initialization across concurrent callers and can retry after timeout', async () => {
+    vi.useFakeTimers();
+    let initializationAttempts = 0;
+    const transport = vi.fn(async (request: RuntimeRequest): Promise<RuntimeResponse> => {
+      if (request.type === 'init') {
+        initializationAttempts++;
+        if (initializationAttempts === 1) return new Promise(() => undefined);
+        return { ...envelope, type:'ready', modelVersion:modelRuntime.modelVersion };
+      }
+      if (request.type === 'status') {
+        return { ...envelope, type:'status', status:'ready', modelVersion:modelRuntime.modelVersion };
+      }
+      return {
+        ...envelope,
+        type:'result',
+        id:request.id,
+        result:{
+          disposition:'scored', modelVersion:modelRuntime.modelVersion, normalizedText:request.text,
+          scores:{ harassment:0, threat:0, identity_hate:0, sexual_harassment:0, self_harm:0, toxicity:0 }
+        }
+      };
+    });
+    const classifier = new BrowserToxicityClassifier({ timeoutMs:25, transport });
+    const pendingOne = classifier.classify('hello there');
+    const pendingTwo = classifier.classify('different text');
+    await vi.advanceTimersByTimeAsync(25);
+    expect((await pendingOne).disposition).toBe('timeout');
+    expect((await pendingTwo).disposition).toBe('timeout');
+    expect(transport.mock.calls.filter(([request]) => request.type === 'init')).toHaveLength(1);
+    expect((await classifier.classify('retry after timeout')).disposition).toBe('scored');
+    expect(transport.mock.calls.filter(([request]) => request.type === 'init')).toHaveLength(2);
+    classifier.shutdown();
+  });
+
   it('fails open when the local background service is unavailable', async () => {
     const classifier = new BrowserToxicityClassifier({ transport: async () => { throw new Error('context unavailable'); } });
     expect((await classifier.classify('hello there')).disposition).toBe('unavailable');
@@ -113,5 +159,23 @@ describe('BrowserToxicityClassifier', () => {
     resolveInit({ ...envelope, type:'ready', modelVersion:modelRuntime.modelVersion });
     expect((await pending).disposition).toBe('cancelled');
     expect(classifier.status()).toBe('closed');
+  });
+
+  it('cancels concurrent callers when shutdown occurs during initialization', async () => {
+    let resolveInit!: (response: RuntimeResponse) => void;
+    const transport = vi.fn((request: RuntimeRequest): Promise<RuntimeResponse> => request.type === 'init'
+      ? new Promise((resolve) => { resolveInit = resolve; })
+      : Promise.reject(new Error('classification should not run')));
+    const classifier = new BrowserToxicityClassifier({ transport });
+    const first = classifier.classify('hello there');
+    const second = classifier.classify('different text');
+    await vi.waitFor(() => expect(classifier.status()).toBe('loading'));
+    classifier.shutdown();
+    expect((await first).disposition).toBe('cancelled');
+    expect((await second).disposition).toBe('cancelled');
+    resolveInit({ ...envelope, type:'ready', modelVersion:modelRuntime.modelVersion });
+    await Promise.resolve();
+    expect(classifier.status()).toBe('closed');
+    expect(transport.mock.calls.filter(([request]) => request.type === 'init')).toHaveLength(1);
   });
 });

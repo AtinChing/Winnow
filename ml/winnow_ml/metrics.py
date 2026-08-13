@@ -74,33 +74,43 @@ def tune_thresholds(
     report = {}
     labels = np.asarray([example.labels for example in examples])
     masks = np.asarray([example.mask for example in examples], dtype=bool)
-    candidates = np.unique(np.concatenate([np.linspace(0.5, 0.99, 99), probabilities.reshape(-1)]))
-    candidates = candidates[(candidates >= 0.5) & (candidates <= 0.999)]
     for index, category in enumerate(CATEGORIES):
         selected = masks[:, index]
         target = labels[selected, index]
         scores = probabilities[selected, index]
-        positive = int((target >= 0.5).sum())
-        if positive < 10:
-            report[category] = {"status":"withheld-small-n","n":int(selected.sum()),"positive":positive,"threshold":0.95}
-            continue
-        eligible = []
-        all_rows = []
-        for threshold in candidates:
-            current = threshold_metrics(target, scores, float(threshold))
-            current["threshold"] = float(threshold)
-            all_rows.append(current)
-            if current["precision"] >= target_precision[category] and current["falsePositiveRate"] <= max_fpr[category]:
-                eligible.append(current)
-        if eligible:
-            winner = max(eligible, key=lambda value: (value["recall"], value["f1"], value["threshold"]))
-            status = "target-met"
-        else:
-            winner = max(all_rows, key=lambda value: (value["f1"], value["precision"], value["threshold"]))
-            status = "best-f1-target-missed"
-        thresholds[index] = winner["threshold"]
-        report[category] = {"status":status, **winner}
+        selected_threshold = tune_category_threshold(
+            target, scores, target_precision[category], max_fpr[category]
+        )
+        thresholds[index] = selected_threshold["threshold"]
+        report[category] = selected_threshold
     return thresholds, report
+
+
+def tune_category_threshold(
+    target: np.ndarray,
+    scores: np.ndarray,
+    target_precision: float,
+    max_fpr: float,
+    minimum_positives: int = 10,
+) -> dict:
+    """Select one threshold from one label's validation-runtime probabilities."""
+    positive = int((target >= 0.5).sum())
+    if positive < minimum_positives:
+        return {"status":"withheld-small-n","n":int(target.size),"positive":positive,"threshold":0.95}
+    candidates = np.unique(np.concatenate([np.linspace(0.5, 0.99, 99), scores]))
+    candidates = candidates[(candidates >= 0.5) & (candidates <= 0.999)]
+    all_rows = []
+    eligible = []
+    for threshold in candidates:
+        current = {"threshold":float(threshold), **threshold_metrics(target, scores, float(threshold))}
+        all_rows.append(current)
+        if current["precision"] >= target_precision and current["falsePositiveRate"] <= max_fpr:
+            eligible.append(current)
+    if eligible:
+        winner = max(eligible, key=lambda value: (value["recall"], value["f1"], value["threshold"]))
+        return {"status":"target-met", **winner}
+    winner = max(all_rows, key=lambda value: (value["f1"], value["precision"], value["threshold"]))
+    return {"status":"best-f1-target-missed", **winner}
 
 
 def evaluate(examples: Sequence[Example], probabilities: np.ndarray, thresholds: np.ndarray) -> dict:

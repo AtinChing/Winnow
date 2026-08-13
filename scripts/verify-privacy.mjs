@@ -46,7 +46,11 @@ for (const path of (await files(resolve(root, 'src'))).filter((path) => extname(
   visit(source);
 }
 
-const bundleFiles = (await files(resolve(root, 'dist'))).filter((path) => extname(path) === '.js');
+const packagedFiles = await files(resolve(root, 'dist'));
+const bundleFiles = packagedFiles.filter((path) => extname(path) === '.js');
+for (const path of packagedFiles.filter((path) => extname(path) === '.map')) {
+  violations.push([path, 'release source map']);
+}
 const networkToken = /\b(fetch|importScripts|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/;
 const remoteUrl = /https?:\/\/[^\s'"`]+/i;
 for (const path of bundleFiles) {
@@ -64,8 +68,8 @@ const weightMarker = artifact.quantization.weightsBase64.slice(0, 96);
 const backgroundPath = resolve(root, 'dist/background/service-worker.js');
 const backgroundCode = await readFile(backgroundPath, 'utf8');
 if (!backgroundCode.includes(weightMarker)) violations.push([backgroundPath, 'expected verified local model payload is absent']);
-for (const path of bundleFiles.filter((path) => path !== backgroundPath)) {
-  if ((await readFile(path, 'utf8')).includes(weightMarker)) {
+for (const path of packagedFiles.filter((path) => path !== backgroundPath)) {
+  if ((await readFile(path)).includes(Buffer.from(weightMarker))) {
     violations.push([path, 'local model payload duplicated outside shared background']);
   }
 }

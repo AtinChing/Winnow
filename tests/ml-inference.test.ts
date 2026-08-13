@@ -6,7 +6,7 @@ import { toxicityCategories } from '../src/ml/types';
 
 describe('bundled learned model', () => {
   it('ships a real versioned artifact with non-zero independent heads', () => {
-    expect(modelArtifact.modelVersion).toBe('1.0.0-hash32k-20260812');
+    expect(modelArtifact.modelVersion).toBe('1.0.1-hash32k-20260812');
     expect(modelArtifact.features.dimension).toBe(32768);
     expect(new Set(modelArtifact.quantization.scales).size).toBeGreaterThan(1);
     expect(modelArtifact.quantization.weightsBase64.length).toBeGreaterThan(200_000);
@@ -25,6 +25,7 @@ describe('bundled learned model', () => {
   it('matches Python quantized inference golden scores', () => {
     for (const expected of golden) {
       const actual = classifyLocally(expected.text);
+      expect(expected.modelVersion).toBe(modelArtifact.modelVersion);
       for (const category of toxicityCategories) {
         expect(actual.scores[category]).toBeCloseTo(expected.scores[category], 6);
       }
