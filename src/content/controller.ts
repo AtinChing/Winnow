@@ -2,6 +2,8 @@ import type { ChatAdapter } from '../adapters/types';
 import type { Settings } from '../shared/settings';
 import type { DomActions } from './dom-actions';
 import type { Pipeline } from './pipeline';
+import { isCurrentMLDecision } from './ml-decisions';
+import type { ClassifierStatus } from '../ml/types';
 
 type Timer = ReturnType<typeof setTimeout>;
 
@@ -13,6 +15,7 @@ export interface ContentControllerDependencies {
   createActions(): DomActions;
   createPipeline(): Pipeline;
   createObserver(callback: MutationCallback): MutationObserver;
+  createAbortController?(): AbortController;
   sendMessage(message: unknown): Promise<unknown>;
   setTimer(callback: () => void, delay: number): Timer;
   clearTimer(timer: Timer): void;
@@ -32,6 +35,7 @@ export class ContentController {
   private processScheduled = false;
   private actions: DomActions | undefined;
   private pipeline: Pipeline;
+  private readonly pendingML = new Map<Element, AbortController>();
 
   constructor(private readonly deps: ContentControllerDependencies) {
     this.pipeline = deps.createPipeline();
@@ -86,6 +90,10 @@ export class ContentController {
     this.removeActions();
   }
 
+  mlStatus(): ClassifierStatus {
+    return this.pipeline.mlStatus();
+  }
+
   private process(activeRun: number): void {
     if (activeRun !== this.runId) return;
     this.processScheduled = false;
@@ -95,6 +103,8 @@ export class ContentController {
     this.pending.clear();
     let filteredCount = 0;
     for (const node of nodes) {
+      this.pendingML.get(node)?.abort();
+      this.pendingML.delete(node);
       if (!node.isConnected || !this.attachedContainer?.contains(node)) {
         this.actions.reveal(node);
         continue;
@@ -102,12 +112,47 @@ export class ContentController {
 
       const wasBlocked = this.actions.isBlocked(node);
       this.actions.reset(node);
+      const revision = this.actions.revision(node);
       const context = this.adapter.extract(node);
       if (!context.text) continue;
       const result = this.pipeline.check(context, this.settings);
       if (result.blocked) {
         this.actions.block(node, result.reason ?? 'filtered');
         if (!wasBlocked) filteredCount++;
+        continue;
+      }
+
+      if (this.settings.filters.ml) {
+        const controller = this.deps.createAbortController?.() ?? new AbortController();
+        const snapshotRun = this.runId;
+        const snapshotText = context.text;
+        const snapshotAdapter = this.adapter;
+        this.pendingML.set(node, controller);
+        void this.pipeline.checkML(context, this.settings, controller.signal).then((mlResult) => {
+          if (this.pendingML.get(node) !== controller) return;
+          this.pendingML.delete(node);
+          if (
+            controller.signal.aborted ||
+            !this.actions ||
+            !snapshotAdapter ||
+            !isCurrentMLDecision(
+              { runId: snapshotRun, node, text: snapshotText, revision },
+              {
+                runId: this.runId,
+                enabled: this.settings?.filters.ml === true,
+                container: this.attachedContainer,
+                revision: (current) => this.actions!.revision(current),
+                text: (current) => snapshotAdapter.extract(current).text
+              }
+            )
+          ) return;
+          if (mlResult.blocked && !this.actions.isBlocked(node)) {
+            this.actions.block(node, mlResult.reason ?? 'toxic language');
+            if (!wasBlocked) {
+              void this.deps.sendMessage({ type: 'filtered', count: 1 }).catch(() => undefined);
+            }
+          }
+        }).catch(() => undefined);
       }
     }
 
@@ -171,6 +216,9 @@ export class ContentController {
     this.observer = undefined;
     this.attachedContainer = undefined;
     this.pending.clear();
+    for (const controller of this.pendingML.values()) controller.abort();
+    this.pendingML.clear();
+    this.pipeline.shutdown();
     this.processScheduled = false;
   }
 

@@ -1,0 +1,1 @@
+{"maxCharacters":1000,"modelVersion":"1.0.0-hash32k-20260812","schemaVersion":1,"thresholds":{"harassment":0.6334768011486166,"identity_hate":0.9987749692157627,"self_harm":0.7466228378324592,"sexual_harassment":0.95,"threat":0.9083670978668578,"toxicity":0.7522875875736228}}

@@ -12,6 +12,8 @@ const CONTENT_SETTINGS_KEYS = [
   'filters',
   'sensitivity',
   'advancedThresholds',
+  'mlCategories',
+  'mlThresholds',
   'customBlocklist',
   'allowlist'
 ] as const;
@@ -39,6 +41,9 @@ export interface ServiceWorkerDependencies {
   resetSessionCount(): Promise<void>;
   recordFilteredCount(count: number): Promise<void>;
   isFilteredCountMessage(message: unknown): message is { type: 'filtered'; count: number };
+  localRuntime?(message: unknown):
+    | { handled: true; response: unknown }
+    | { handled: false };
   runtime: {
     onInstalled: ExtensionEvent<InstalledListener>;
     onStartup: ExtensionEvent<StartupListener>;
@@ -70,6 +75,11 @@ export class ServiceWorkerController {
       if (settingsStorageAreaName(area)) this.track(this.handleStorageChanged(changes));
     });
     this.deps.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+      const local = this.deps.localRuntime?.(message);
+      if (local?.handled) {
+        sendResponse(local.response);
+        return;
+      }
       if (!this.deps.isFilteredCountMessage(message)) return;
       this.track(
         this.deps.recordFilteredCount(message.count).then(

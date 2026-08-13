@@ -95,4 +95,19 @@ describe('advanced threshold settings', () => {
   it('retains a partial legacy configuration that cannot safely be recognized as a preset', () => {
     expect(normalizeAdvancedThresholds({ linkCount: 4 }, 'high')).toEqual({ linkCount: 4 });
   });
+
+  it('migrates legacy settings with safe ML category defaults and validates threshold overrides', async () => {
+    const get = vi.fn().mockResolvedValue({
+      ...defaultSettings,
+      mlCategories: undefined,
+      mlThresholds: { harassment: 0.91, threat: 2, unknown: 0.7 }
+    });
+    vi.stubGlobal('chrome', { storage: { sync: { get } } });
+
+    const settings = await getSettings();
+
+    expect(settings.mlCategories).toEqual(defaultSettings.mlCategories);
+    expect(settings.mlCategories.sexual_harassment).toBe(false);
+    expect(settings.mlThresholds).toEqual({ harassment: 0.91 });
+  });
 });

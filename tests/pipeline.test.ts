@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Pipeline } from '../src/content/pipeline';
 import { defaultSettings, type Settings } from '../src/shared/settings';
 
@@ -74,5 +74,26 @@ describe('Pipeline', () => {
     );
     expect(result.blocked).toBe(true);
     expect(result.reason).toBe('link spam');
+  });
+
+  it('short-circuits deterministic filters without calling the asynchronous model', async () => {
+    const classify = vi.fn().mockResolvedValue({ disposition: 'scored' });
+    const pipeline = new Pipeline({ ready: async () => {}, classify, status: () => 'ready', shutdown: () => {} });
+    const cfg = settings({ wordlist: true, ml: true });
+
+    expect(pipeline.check({ text: 'kys', node }, cfg).blocked).toBe(true);
+    expect(classify).not.toHaveBeenCalled();
+  });
+
+  it('applies asynchronous ML only when enabled and deterministic checks allow', async () => {
+    const classify = vi.fn().mockResolvedValue({
+      disposition: 'scored', modelVersion: 'test', normalizedText: 'bad',
+      scores: { harassment:.99, threat:0, identity_hate:0, sexual_harassment:0, self_harm:0, toxicity:.99 }
+    });
+    const pipeline = new Pipeline({ ready: async () => {}, classify, status: () => 'ready', shutdown: () => {} });
+    const cfg = { ...settings({ ml: true }), mlThresholds: { harassment:.5 } };
+
+    expect(await pipeline.checkML({ text: 'bad', node }, cfg)).toEqual({ blocked:true, reason:'targeted harassment' });
+    expect(classify).toHaveBeenCalledOnce();
   });
 });

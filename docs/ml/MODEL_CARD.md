@@ -67,11 +67,11 @@ Winnow does not infer user demographics. DICES contains rater demographic fields
 
 ## Runtime measurements
 
-On the development Apple Silicon host, bundled browser-target JavaScript executed in Node 22 initialized in 42.6 ms and scored one warm message at median 0.050 ms / p95 0.140 ms over 1,000 iterations. The Python proxy measured 0.268 ms median / 0.424 ms p95. These are local proxies, not mobile or production-browser claims. Cross-browser packaging and the Issue 6 browser harness provide integration coverage.
+On the development Apple Silicon host, bundled browser-target JavaScript executed in Node 22 initialized in 42.6 ms and scored one warm message at median 0.050 ms / p95 0.140 ms over 1,000 iterations. The Python proxy measured 0.268 ms median / 0.424 ms p95. The verified extension build places the model only in the 282,143-byte shared background bundle; the per-frame content bundle is 32,721 bytes and a build assertion rejects duplicated weights there. The lazily decoded coefficient array is 196,608 bytes and exists once per live extension background context. These are local timing and bundle/structure measurements, not mobile, browser-heap, or production-browser claims. Cross-browser packaging and the Issue 6 browser harness provide integration coverage.
 
 ## Privacy, safety, and limitations
 
-Runtime chat text, classifications, settings, and Show actions remain local. The worker/model are packaged. The privacy verifier rejects network APIs, remote URLs, model hubs, and telemetry tokens in runtime JavaScript. Winnow stores no correction corpus and does not silently learn from feedback.
+Runtime chat text, classifications, settings, and Show actions remain local. The model is packaged in the shared extension background context. The privacy verifier rejects network APIs, remote URLs, model hubs, and telemetry tokens in runtime JavaScript. Winnow stores no correction corpus and does not silently learn from feedback.
 
 English is the only supported language. Clearly non-Latin and insufficient-signal text abstains/fails open. Code-switching, sarcasm, quotes, relationship-dependent banter, emerging slang, and platform shifts can fail. Hash collisions and linear features limit semantic understanding. The model sees one extracted message, not complete conversation context. Reveals, edits, removals, settings changes, and container replacement cancel or discard stale decisions.
 

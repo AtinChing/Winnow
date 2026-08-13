@@ -97,6 +97,15 @@ def main() -> None:
     artifact_path.write_bytes(encoded)
     integrity = {"modelVersion":args.version,"bytes":len(encoded),"sha256":hashlib.sha256(encoded).hexdigest()}
     (REPO_ROOT / "src/ml/generated/model-integrity.json").write_text(json.dumps(integrity, separators=(",", ":")) + "\n")
+    runtime_metadata = {
+        "schemaVersion": artifact["schemaVersion"],
+        "modelVersion": artifact["modelVersion"],
+        "maxCharacters": artifact["maxCharacters"],
+        "thresholds": artifact["thresholds"],
+    }
+    (REPO_ROOT / "src/ml/generated/model-runtime.json").write_text(
+        json.dumps(runtime_metadata, sort_keys=True, separators=(",", ":")) + "\n"
+    )
     print(json.dumps({"artifact":integrity,"heldoutMacro":report["macro"],"heldoutMicro":report["micro"],"challenge":final["challenge"]},indent=2))
 
 
