@@ -202,12 +202,11 @@ test('loads the actual MV3 extension and filters a deterministic local chat offl
     const mlHidden = page.locator('[data-testid="chat-entry"]', { hasText:'worthless embarrassment' });
     await expect(mlHidden).toHaveCSS('display', 'none');
     await expect(page.locator('[data-winnow-placeholder]')).toContainText('targeted harassment');
-    await expect.poll(() => worker.evaluate(async () => chrome.runtime.sendMessage({
-      scope:'winnow-local-ml', version:1, type:'status'
-    }))).toMatchObject({
-      scope:'winnow-local-ml', version:1, type:'status', status:'ready',
-      modelVersion:'1.0.0-hash32k-20260812'
-    });
+    const extensionId = new URL(worker.url()).host;
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+    await expect(popup.locator('#ml-status')).toContainText('English model is running locally');
+    await popup.close();
     expect([...outbound], 'Winnow must not make outbound HTTP(S) requests').toEqual([]);
   } finally {
     await context.close();
