@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "acceptance": {
     "artifactBytesMax": 1048576,
-    "workerBytesMax": 1572864,
+    "backgroundRuntimeBytesMax": 1572864,
     "warmLatencyMedianMsMax": 10,
     "warmLatencyP95MsMax": 30,
     "targetPrecision": {"harassment":0.82,"threat":0.85,"identity_hate":0.88,"sexual_harassment":0.88,"self_harm":0.9,"toxicity":0.82},

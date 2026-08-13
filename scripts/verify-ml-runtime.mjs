@@ -14,6 +14,15 @@ if (
 ) {
   throw new Error('stale or invalid ML model artifact');
 }
+const backgroundBytes = await readFile('dist/background/service-worker.js');
+const runtimeIntegrity = JSON.parse(await readFile('dist/ml/runtime-integrity.json', 'utf8'));
+const backgroundDigest = createHash('sha256').update(backgroundBytes).digest('hex');
+if (
+  runtimeIntegrity.modelVersion !== artifact.modelVersion ||
+  runtimeIntegrity.host !== 'shared-background-context' ||
+  runtimeIntegrity.bytes !== backgroundBytes.byteLength ||
+  runtimeIntegrity.sha256 !== backgroundDigest
+) throw new Error('stale or invalid compiled ML runtime integrity metadata');
 if ((await stat('dist/background/service-worker.js')).size > 1_572_864) throw new Error('ML background runtime exceeds 1.5 MiB budget');
 const runtimeFiles = [
   'dist/content/content.js', 'dist/background/service-worker.js',

@@ -10,7 +10,7 @@ export function normalizeModelText(text: string, maxCharacters = 1000): string {
     .slice(0, maxCharacters)
     .join('')
     .normalize('NFKC')
-    .replace(/[\u00ad\u061c\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/gu, '')
+    .replace(/\p{Cf}/gu, '')
     .replace(URL_RE, ' <url> ')
     .replace(USER_RE, '$1 <user> ')
     .replace(/\s+/gu, ' ')

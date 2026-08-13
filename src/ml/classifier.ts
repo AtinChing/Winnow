@@ -49,6 +49,7 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
     if (this.readyPromise) return this.readyPromise;
     this.state = 'loading';
     this.readyPromise = this.transport(runtimeRequest({ type: 'init' })).then((response) => {
+      if (this.state === 'closed') throw new Error('Classifier is closed');
       if (
         response.scope !== ML_PROTOCOL_SCOPE ||
         response.version !== ML_PROTOCOL_VERSION ||
@@ -59,8 +60,10 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
       }
       this.state = 'ready';
     }).catch((error) => {
-      this.state = 'unavailable';
-      this.readyPromise = undefined;
+      if (this.state !== 'closed') {
+        this.state = 'unavailable';
+        this.readyPromise = undefined;
+      }
       throw error;
     });
     return this.readyPromise;
@@ -100,7 +103,7 @@ export class BrowserToxicityClassifier implements ToxicityClassifier {
     try {
       await this.ready();
     } catch {
-      return this.fallback('unavailable', text);
+      return this.fallback(this.state === 'closed' ? 'cancelled' : 'unavailable', text);
     }
     if (this.state === 'closed') return this.fallback('cancelled', text);
     return new Promise<ClassificationResult>((resolve) => {
