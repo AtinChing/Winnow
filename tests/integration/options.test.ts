@@ -39,12 +39,15 @@ describe('options UI', () => {
     document.querySelector<HTMLTextAreaElement>('#allowlist')!.value = 'safe\nsafe phrase';
     document.querySelector<HTMLInputElement>('#linkCount')!.value = '7';
     await click('save');
-    expect(deps.saveSettings).toHaveBeenCalledWith({
+    expect(deps.saveSettings).toHaveBeenCalledWith(expect.objectContaining({
       sensitivity: 'medium',
       customBlocklist: ['one', 'two'],
       allowlist: ['safe', 'safe phrase'],
-      advancedThresholds: { linkCount: 7 }
-    });
+      advancedThresholds: { linkCount: 7 },
+      filters: expect.objectContaining({ ml:false }),
+      mlCategories: defaultSettings.mlCategories,
+      mlThresholds: {}
+    }));
     expect(document.querySelector('#status')?.textContent).toContain('Settings saved');
   });
 
@@ -62,6 +65,33 @@ describe('options UI', () => {
     expect(deps.saveSettings).toHaveBeenCalledWith(expect.objectContaining({
       sensitivity: 'high', advancedThresholds: { linkCount: 7 }
     }));
+  });
+
+  it('renders conservative ML defaults and persists explicit category controls', async () => {
+    const { deps } = setup();
+    await initializeOptions(document, deps);
+    expect(document.querySelectorAll('#ml-categories input')).toHaveLength(6);
+    expect(document.querySelector<HTMLInputElement>('#ml-category-harassment')?.checked).toBe(true);
+    expect(document.querySelector<HTMLInputElement>('#ml-category-identity_hate')?.checked).toBe(false);
+    document.querySelector<HTMLInputElement>('#ml-enabled')!.checked = true;
+    document.querySelector<HTMLInputElement>('#ml-category-identity_hate')!.checked = true;
+    document.querySelector<HTMLInputElement>('#ml-threshold-harassment')!.value = '0.91';
+    await click('save');
+    expect(deps.saveSettings).toHaveBeenCalledWith(expect.objectContaining({
+      filters: expect.objectContaining({ ml:true }),
+      mlCategories: expect.objectContaining({ harassment:true, identity_hate:true }),
+      mlThresholds: { harassment:.91 }
+    }));
+  });
+
+  it('rejects an invalid ML threshold and focuses it', async () => {
+    const { deps } = setup();
+    await initializeOptions(document, deps);
+    document.querySelector<HTMLInputElement>('#ml-threshold-threat')!.value = '0.2';
+    await click('save');
+    expect(deps.saveSettings).not.toHaveBeenCalled();
+    expect(document.querySelector('#status')?.textContent).toContain('between 0.5 and 0.999');
+    expect(document.activeElement?.id).toBe('ml-threshold-threat');
   });
 
   it.each([

@@ -14,6 +14,7 @@ function setup(overrides: Partial<PopupDependencies> = {}) {
     queryActiveTab: vi.fn(async () => ({ url: 'https://chat.example/path?q=1#live' })),
     getSettings: vi.fn(async () => defaultSettings),
     saveSettings: vi.fn(async () => undefined),
+    getMLStatus: vi.fn(async () => 'ready' as const),
     getSessionCount: vi.fn(async () => 2),
     getLifetimeCount: vi.fn(async () => 9),
     ...overrides
@@ -55,7 +56,8 @@ describe('popup UI', () => {
     }));
     expect(document.querySelector('#count')?.textContent).toBe('2 messages filtered this session');
     expect(document.querySelector('#lifetime')?.textContent).toBe('9 messages filtered all time');
-    expect(document.querySelectorAll('#filters label')).toHaveLength(5);
+    expect(document.querySelectorAll('#filters label')).toHaveLength(6);
+    expect(document.querySelector('#ml-status')?.textContent).toBe('Learned model is off.');
   });
 
   it.each([
@@ -101,5 +103,27 @@ describe('popup UI', () => {
     document.querySelector<HTMLInputElement>('#enabled')!.click();
     await flush();
     expect(document.querySelector('#site-status')?.textContent).toContain('could not save');
+  });
+
+  it('shows actual local model readiness and fail-open unavailability', async () => {
+    let test = setup({
+      getSettings: vi.fn(async () => ({
+        ...defaultSettings,
+        filters: { ...defaultSettings.filters, ml:true }
+      })),
+      getMLStatus: vi.fn(async () => 'ready' as const)
+    });
+    await initializePopup(document, test.deps);
+    expect(document.querySelector('#ml-status')?.textContent).toContain('running locally');
+
+    test = setup({
+      getSettings: vi.fn(async () => ({
+        ...defaultSettings,
+        filters: { ...defaultSettings.filters, ml:true }
+      })),
+      getMLStatus: vi.fn(async () => { throw new Error('background unavailable'); })
+    });
+    await initializePopup(document, test.deps);
+    expect(document.querySelector('#ml-status')?.textContent).toContain('deterministic filters continue');
   });
 });
