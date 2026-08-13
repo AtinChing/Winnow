@@ -100,4 +100,18 @@ describe('BrowserToxicityClassifier', () => {
     expect(classifier.status()).toBe('unavailable');
     classifier.shutdown();
   });
+
+  it('cannot reopen after shutdown races a delayed initialization', async () => {
+    let resolveInit!: (response: RuntimeResponse) => void;
+    const transport = (request: RuntimeRequest): Promise<RuntimeResponse> => request.type === 'init'
+      ? new Promise((resolve) => { resolveInit = resolve; })
+      : Promise.reject(new Error('classification should not run'));
+    const classifier = new BrowserToxicityClassifier({ transport });
+    const pending = classifier.classify('hello there');
+    await vi.waitFor(() => expect(classifier.status()).toBe('loading'));
+    classifier.shutdown();
+    resolveInit({ ...envelope, type:'ready', modelVersion:modelRuntime.modelVersion });
+    expect((await pending).disposition).toBe('cancelled');
+    expect(classifier.status()).toBe('closed');
+  });
 });

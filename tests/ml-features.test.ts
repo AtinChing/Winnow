@@ -3,7 +3,7 @@ import { fnv1a32, hashedModelFeatures, languageDisposition, normalizeModelText }
 
 describe('ML features', () => {
   it('matches the Python normalization and UTF-8 FNV contract', () => {
-    expect(normalizeModelText('Hi\u200b @person HTTPS://EXAMPLE.COM/a')).toBe('hi <user> <url>');
+    expect(normalizeModelText('Hi\u0600\u200b @person HTTPS://EXAMPLE.COM/a')).toBe('hi <user> <url>');
     expect(normalizeModelText('😀a', 1)).toBe('😀');
     expect(fnv1a32('w1:hello')).toBe(726439779);
   });
