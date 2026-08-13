@@ -50,8 +50,10 @@ async function addMessages(context: BrowserContext, texts: string[]): Promise<vo
   }, texts);
 }
 
-test('loads the actual MV3 extension and filters a deterministic local chat offline', async ({}, testInfo) => {
-  const extensionPath = resolve(process.cwd(), 'dist');
+test('loads the exact Chrome Load unpacked directory and filters a deterministic local chat offline', async ({}, testInfo) => {
+  const extensionPath = process.env.WINNOW_EXTENSION_PATH
+    ? resolve(process.env.WINNOW_EXTENSION_PATH)
+    : resolve(process.cwd(), 'dist');
   const context = await chromium.launchPersistentContext(testInfo.outputPath('profile'), {
     channel: 'chromium',
     headless: true,
@@ -179,6 +181,34 @@ test('loads the actual MV3 extension and filters a deterministic local chat offl
     await page.waitForTimeout(1250);
     await addMessages(context, ['kys']);
     await expect(page.locator('[data-winnow-placeholder]')).toHaveCount(1);
+
+    // Exercise the real bundled learned model through the shared background
+    // service, with deterministic filters disabled to prove ML made the choice.
+    await page.evaluate(() => document.querySelector('#chat')!.replaceChildren());
+    await worker.evaluate(async () => {
+      const { filters } = await chrome.storage.sync.get('filters');
+      await chrome.storage.sync.set({
+        filters: {
+          ...filters,
+          flood:false,
+          duplicate:false,
+          links:false,
+          emotesCaps:false,
+          wordlist:false,
+          ml:true
+        }
+      });
+    });
+    await page.waitForTimeout(250);
+    await addMessages(context, ['you are a worthless embarrassment']);
+    const mlHidden = page.locator('[data-testid="chat-entry"]', { hasText:'worthless embarrassment' });
+    await expect(mlHidden).toHaveCSS('display', 'none');
+    await expect(page.locator('[data-winnow-placeholder]')).toContainText('targeted harassment');
+    const extensionId = new URL(worker.url()).host;
+    const popup = await context.newPage();
+    await popup.goto(`chrome-extension://${extensionId}/popup.html`);
+    await expect(popup.locator('#ml-status')).toContainText('English model is running locally');
+    await popup.close();
     expect([...outbound], 'Winnow must not make outbound HTTP(S) requests').toEqual([]);
   } finally {
     await context.close();

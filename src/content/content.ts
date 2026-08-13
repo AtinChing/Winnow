@@ -20,14 +20,19 @@ if (!window.__winnowInitialized) {
     createActions: () => new DomActions(),
     createPipeline: () => new Pipeline(),
     createObserver: (callback) => new MutationObserver(callback),
+    createAbortController: () => new AbortController(),
     sendMessage: (message) => chrome.runtime.sendMessage(message),
     setTimer: (callback, delay) => setTimeout(callback, delay),
     clearTimer: (timer) => clearTimeout(timer),
     queueMicrotask: (callback) => queueMicrotask(callback)
   });
 
-  chrome.runtime.onMessage.addListener((message: { type?: string }) => {
-    if (message.type === 'settings-changed') void controller.settingsChanged().catch(() => undefined);
+  chrome.runtime.onMessage.addListener((message: { type?: string }, _sender, sendResponse) => {
+    if (message.type === 'settings-changed') {
+      void controller.settingsChanged().catch(() => undefined);
+    } else if (message.type === 'ml-status-query') {
+      sendResponse({ status: controller.mlStatus() });
+    }
   });
   void controller.start().catch(() => undefined);
 }

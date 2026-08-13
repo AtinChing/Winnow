@@ -5,6 +5,7 @@ const PLACEHOLDER_ATTR = 'data-winnow-placeholder';
 export class DomActions {
   private readonly badge: HTMLButtonElement;
   private readonly placeholders = new Map<Element, HTMLElement>();
+  private readonly revisions = new WeakMap<Element, number>();
 
   constructor() {
     this.badge = document.createElement('button');
@@ -82,6 +83,7 @@ export class DomActions {
 
   /** @returns true when a filtered placeholder was removed */
   reveal(node: Element, updateCount = true): boolean {
+    this.revisions.set(node, this.revision(node) + 1);
     const item = node as HTMLElement;
     const hadPlaceholder = this.placeholders.has(node);
     const placeholder = this.placeholders.get(node);
@@ -126,6 +128,10 @@ export class DomActions {
 
   isBlocked(node: Element): boolean {
     return this.placeholders.has(node);
+  }
+
+  revision(node: Element): number {
+    return this.revisions.get(node) ?? 0;
   }
 
   getCount(): number {

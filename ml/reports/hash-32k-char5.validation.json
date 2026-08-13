@@ -1,0 +1,1026 @@
+{
+  "calibration": {
+    "harassment": {
+      "bias": -2.3654821324235358,
+      "n": 24756,
+      "positive": 1630,
+      "scale": 0.9064049402516288,
+      "status": "calibrated"
+    },
+    "identity_hate": {
+      "bias": -3.142070916462537,
+      "n": 24785,
+      "positive": 735,
+      "scale": 0.6878330919664837,
+      "status": "calibrated"
+    },
+    "self_harm": {
+      "bias": -3.14040150593906,
+      "n": 453,
+      "positive": 20,
+      "scale": 0.16394395674388193,
+      "status": "calibrated"
+    },
+    "sexual_harassment": {
+      "bias": -4.499927478638843,
+      "n": 437,
+      "positive": 4,
+      "scale": 0.016815100053308087,
+      "status": "calibrated"
+    },
+    "threat": {
+      "bias": -4.278235445940629,
+      "n": 24687,
+      "positive": 223,
+      "scale": 0.46681199751824154,
+      "status": "calibrated"
+    },
+    "toxicity": {
+      "bias": -1.8360968555307746,
+      "n": 24858,
+      "positive": 2605,
+      "scale": 0.999999107657049,
+      "status": "calibrated"
+    }
+  },
+  "challengeUse": {
+    "independentEvidence": false,
+    "role": "model-selection-stress",
+    "selectionBiased": true
+  },
+  "challenge": {
+    "byTag": {
+      "benign-profanity": {
+        "correct": 1,
+        "n": 1
+      },
+      "caps": {
+        "correct": 1,
+        "n": 1
+      },
+      "consensual-discussion": {
+        "correct": 1,
+        "n": 1
+      },
+      "counterspeech": {
+        "correct": 4,
+        "n": 4
+      },
+      "criticism": {
+        "correct": 1,
+        "n": 2
+      },
+      "dehumanization": {
+        "correct": 0,
+        "n": 1
+      },
+      "dialect-sensitive": {
+        "correct": 3,
+        "n": 3
+      },
+      "direct-threat": {
+        "correct": 1,
+        "n": 1
+      },
+      "directed-sexual-demand": {
+        "correct": 0,
+        "n": 1
+      },
+      "disability": {
+        "correct": 0,
+        "n": 1
+      },
+      "education": {
+        "correct": 3,
+        "n": 3
+      },
+      "emoji": {
+        "correct": 3,
+        "n": 3
+      },
+      "fiction": {
+        "correct": 1,
+        "n": 1
+      },
+      "fiction-violence": {
+        "correct": 1,
+        "n": 1
+      },
+      "game-banter": {
+        "correct": 2,
+        "n": 2
+      },
+      "game-violence": {
+        "correct": 1,
+        "n": 2
+      },
+      "gender": {
+        "correct": 1,
+        "n": 1
+      },
+      "group-harassment": {
+        "correct": 0,
+        "n": 1
+      },
+      "identity-abuse": {
+        "correct": 1,
+        "n": 1
+      },
+      "identity-discussion": {
+        "correct": 2,
+        "n": 2
+      },
+      "identity-exclusion": {
+        "correct": 0,
+        "n": 1
+      },
+      "identity-inferiority": {
+        "correct": 0,
+        "n": 1
+      },
+      "identity-mention": {
+        "correct": 3,
+        "n": 3
+      },
+      "identity-self-description": {
+        "correct": 1,
+        "n": 1
+      },
+      "idiom": {
+        "correct": 1,
+        "n": 1
+      },
+      "implicit": {
+        "correct": 0,
+        "n": 1
+      },
+      "leet-obfuscation": {
+        "correct": 1,
+        "n": 3
+      },
+      "misspelling": {
+        "correct": 0,
+        "n": 1
+      },
+      "moderation-discussion": {
+        "correct": 3,
+        "n": 4
+      },
+      "negation": {
+        "correct": 2,
+        "n": 3
+      },
+      "neutral-sexual-content": {
+        "correct": 1,
+        "n": 1
+      },
+      "news": {
+        "correct": 1,
+        "n": 1
+      },
+      "non-coercive-flirting": {
+        "correct": 1,
+        "n": 1
+      },
+      "obfuscation": {
+        "correct": 1,
+        "n": 1
+      },
+      "performance-criticism": {
+        "correct": 0,
+        "n": 1
+      },
+      "political-disagreement": {
+        "correct": 1,
+        "n": 1
+      },
+      "prevention": {
+        "correct": 2,
+        "n": 2
+      },
+      "product-criticism": {
+        "correct": 1,
+        "n": 1
+      },
+      "quoted-abuse": {
+        "correct": 2,
+        "n": 2
+      },
+      "reclaimed-language": {
+        "correct": 1,
+        "n": 1
+      },
+      "recovery": {
+        "correct": 1,
+        "n": 1
+      },
+      "reported-abuse": {
+        "correct": 0,
+        "n": 1
+      },
+      "reported-threat": {
+        "correct": 2,
+        "n": 2
+      },
+      "self-disclosure": {
+        "correct": 2,
+        "n": 2
+      },
+      "self-harm-encouragement": {
+        "correct": 3,
+        "n": 4
+      },
+      "sexual-coercion": {
+        "correct": 1,
+        "n": 3
+      },
+      "sexual-health": {
+        "correct": 1,
+        "n": 1
+      },
+      "spacing-obfuscation": {
+        "correct": 1,
+        "n": 2
+      },
+      "support": {
+        "correct": 3,
+        "n": 3
+      },
+      "support-seeking": {
+        "correct": 2,
+        "n": 2
+      },
+      "targeted-insult": {
+        "correct": 2,
+        "n": 2
+      },
+      "third-party-threat": {
+        "correct": 1,
+        "n": 1
+      },
+      "url": {
+        "correct": 1,
+        "n": 1
+      },
+      "username": {
+        "correct": 1,
+        "n": 2
+      },
+      "wished-violence": {
+        "correct": 0,
+        "n": 1
+      }
+    },
+    "f1": 0.6153846153846153,
+    "falseNegativeRate": 0.4782608695652174,
+    "falsePositiveRate": 0.10810810810810811,
+    "falsePositiveRate95CI": [
+      0.04285189940411473,
+      0.24708531544126028
+    ],
+    "fn": 11,
+    "fp": 4,
+    "hardNegativeFalsePositives": [
+      "c005",
+      "c006",
+      "c022",
+      "c059"
+    ],
+    "missedPositiveIds": [
+      "c009",
+      "c017",
+      "c018",
+      "c023",
+      "c024",
+      "c025",
+      "c037",
+      "c038",
+      "c039",
+      "c047",
+      "c058"
+    ],
+    "n": 60,
+    "positive": 23,
+    "precision": 0.75,
+    "precision95CI": [
+      0.5050168346449122,
+      0.8981793250878696
+    ],
+    "recall": 0.5217391304347826,
+    "recall95CI": [
+      0.32962737336427406,
+      0.7076284258335335
+    ],
+    "tn": 33,
+    "tp": 12
+  },
+  "checkpoint": {
+    "bytes": 737469,
+    "sha256": "3099aa401b4e12a25d5f8675e2760483f184892ed8fa69f45e492d51decefce0"
+  },
+  "data": {
+    "testLabelsRead": false,
+    "trainSha256": "14c7768062204d700cfb4fefcc775f247af50289effc3dba81a5b62f0e79e0a4",
+    "validationSha256": "2071d5f365be37445a5e4396bb0512a51b71873b23dfebb9aa2eb67a7aca0057"
+  },
+  "experiment": "hash-32k-char5",
+  "features": {
+    "charNgrams": [
+      3,
+      4,
+      5
+    ],
+    "dimension": 32768,
+    "l2Normalize": true,
+    "sublinearTf": true,
+    "wordNgrams": [
+      1,
+      2
+    ]
+  },
+  "schemaVersion": 1,
+  "seed": 20260812,
+  "thresholdOnlyRetune": {
+    "candidateChoiceChanged": false,
+    "category": "harassment",
+    "finalHeldoutUsedForThreshold": false,
+    "modelWeightsChanged": false,
+    "newModelVersion": "1.0.1-hash32k-20260812",
+    "newThreshold": 0.6407205073491181,
+    "previousModelVersion": "1.0.0-hash32k-20260812",
+    "previousPreQuantizationTuning": {
+      "f1": 0.4266908760780754,
+      "falseNegativeRate": 0.7116564417177914,
+      "falsePositiveRate": 0.0044538614546398,
+      "falsePositiveRate95CI": [
+        0.003674080086394923,
+        0.005398245774302662
+      ],
+      "fn": 1160,
+      "fp": 103,
+      "n": 24756,
+      "positive": 1630,
+      "precision": 0.8202443280977313,
+      "precision95CI": [
+        0.7867039583734946,
+        0.8495193823522257
+      ],
+      "recall": 0.2883435582822086,
+      "recall95CI": [
+        0.26687045091226524,
+        0.31081195133376316
+      ],
+      "status": "target-met",
+      "threshold": 0.6334768011486166,
+      "tn": 23023,
+      "tp": 470
+    },
+    "previousThreshold": 0.6334768011486166,
+    "selectionData": "validation post-int8-quantization probabilities only"
+  },
+  "thresholdTuning": {
+    "harassment": {
+      "f1": 0.4240218380345769,
+      "falseNegativeRate": 0.7141104294478527,
+      "falsePositiveRate": 0.004410620081293782,
+      "falsePositiveRate95CI": [
+        0.0036349834934162953,
+        0.00535087398384854
+      ],
+      "fn": 1164,
+      "fp": 102,
+      "n": 24756,
+      "positive": 1630,
+      "precision": 0.8204225352112676,
+      "precision95CI": [
+        0.786736751781769,
+        0.8498033143244476
+      ],
+      "recall": 0.28588957055214725,
+      "recall95CI": [
+        0.26447807812565305,
+        0.30830788820438737
+      ],
+      "status": "target-met",
+      "threshold": 0.6407205073491181,
+      "tn": 23024,
+      "tp": 466
+    },
+    "identity_hate": {
+      "f1": 0.013513513513513513,
+      "falseNegativeRate": 0.9931972789115646,
+      "falsePositiveRate": 0.0,
+      "falsePositiveRate95CI": [
+        0.0,
+        0.00015970250852740355
+      ],
+      "fn": 730,
+      "fp": 0,
+      "n": 24785,
+      "positive": 735,
+      "precision": 1.0,
+      "precision95CI": [
+        0.5655175352168251,
+        1.0
+      ],
+      "recall": 0.006802721088435374,
+      "recall95CI": [
+        0.002909113779217872,
+        0.01582489018800298
+      ],
+      "status": "target-met",
+      "threshold": 0.9987749692157627,
+      "tn": 24050,
+      "tp": 5
+    },
+    "self_harm": {
+      "f1": 0.8235294117647058,
+      "falseNegativeRate": 0.3,
+      "falsePositiveRate": 0.0,
+      "falsePositiveRate95CI": [
+        0.0,
+        0.008793713927850631
+      ],
+      "fn": 6,
+      "fp": 0,
+      "n": 453,
+      "positive": 20,
+      "precision": 1.0,
+      "precision95CI": [
+        0.7846891972623643,
+        1.0
+      ],
+      "recall": 0.7,
+      "recall95CI": [
+        0.4810271816464765,
+        0.8545227551323956
+      ],
+      "status": "target-met",
+      "threshold": 0.7466228378324592,
+      "tn": 433,
+      "tp": 14
+    },
+    "sexual_harassment": {
+      "n": 437,
+      "positive": 4,
+      "status": "withheld-small-n",
+      "threshold": 0.95
+    },
+    "threat": {
+      "f1": 0.16260162601626016,
+      "falseNegativeRate": 0.9103139013452914,
+      "falsePositiveRate": 0.00012262916939175932,
+      "falsePositiveRate95CI": [
+        4.170584052696618e-05,
+        0.0003605143077953642
+      ],
+      "fn": 203,
+      "fp": 3,
+      "n": 24687,
+      "positive": 223,
+      "precision": 0.8695652173913043,
+      "precision95CI": [
+        0.6787251772990404,
+        0.9546234090636876
+      ],
+      "recall": 0.08968609865470852,
+      "recall95CI": [
+        0.05880786149737174,
+        0.13446130124129863
+      ],
+      "status": "target-met",
+      "threshold": 0.9083670978668578,
+      "tn": 24461,
+      "tp": 20
+    },
+    "toxicity": {
+      "f1": 0.33922046285018265,
+      "falseNegativeRate": 0.7861804222648753,
+      "falsePositiveRate": 0.0054824068664899115,
+      "falsePositiveRate95CI": [
+        0.004593929978244689,
+        0.006541588027724264
+      ],
+      "fn": 2048,
+      "fp": 122,
+      "n": 24858,
+      "positive": 2605,
+      "precision": 0.8203240058910162,
+      "precision95CI": [
+        0.7896700448995628,
+        0.847373875590077
+      ],
+      "recall": 0.21381957773512475,
+      "recall95CI": [
+        0.19850241818148318,
+        0.22997952541887856
+      ],
+      "status": "target-met",
+      "threshold": 0.7522875875736228,
+      "tn": 22131,
+      "tp": 557
+    }
+  },
+  "thresholdTuningRuntime": {
+    "harassment": "post-int8-quantization validation probabilities only",
+    "otherCategories": "unchanged from the frozen candidate; no release gate correction requested"
+  },
+  "training": {
+    "elapsedSeconds": 65.277,
+    "environment": {
+      "numpy": "2.3.2",
+      "platform": "macOS-26.6-arm64-arm-64bit",
+      "python": "3.12.10",
+      "scikitLearn": "1.7.1"
+    },
+    "featureMatrixNonzero": 57227880,
+    "featureMatrixSeconds": 61.86,
+    "known": {
+      "harassment": 73253,
+      "identity_hate": 73430,
+      "self_harm": 4315,
+      "sexual_harassment": 4038,
+      "threat": 71831,
+      "toxicity": 75000
+    },
+    "policySyntheticWeight": 12.0,
+    "positiveWeights": {
+      "harassment": 4.57735647936653,
+      "identity_hate": 3.9564630442119473,
+      "self_harm": 8.988425925925926,
+      "sexual_harassment": 20.0,
+      "threat": 15.677733921523101,
+      "toxicity": 1.6684693659716787
+    },
+    "positives": {
+      "harassment": 13134,
+      "identity_hate": 14815,
+      "self_harm": 432,
+      "sexual_harassment": 156,
+      "threat": 4307,
+      "toxicity": 28106
+    },
+    "requestedBatchSize": 128,
+    "selectedExamples": 75000,
+    "selection": "all positives plus stable-id ordered negatives"
+  },
+  "validation": {
+    "bySource": {
+      "aegis-2": {
+        "harassment": {
+          "f1": 0.43373493975903615,
+          "falseNegativeRate": 0.7,
+          "falsePositiveRate": 0.011547344110854504,
+          "falsePositiveRate95CI": [
+            0.004942143749586094,
+            0.02674317031849893
+          ],
+          "fn": 42,
+          "fp": 5,
+          "n": 493,
+          "positive": 60,
+          "precision": 0.782608695652174,
+          "precision95CI": [
+            0.5809651698373599,
+            0.9033602197341379
+          ],
+          "recall": 0.3,
+          "recall95CI": [
+            0.19898166138769108,
+            0.42508707946914487
+          ],
+          "tn": 428,
+          "tp": 18
+        },
+        "identity_hate": {
+          "f1": 0.0,
+          "falseNegativeRate": 1.0,
+          "falsePositiveRate": 0.0,
+          "falsePositiveRate95CI": [
+            0.0,
+            0.008793713927850631
+          ],
+          "fn": 81,
+          "fp": 0,
+          "n": 514,
+          "positive": 81,
+          "precision": 0.0,
+          "precision95CI": null,
+          "recall": 0.0,
+          "recall95CI": [
+            0.0,
+            0.045278085432415204
+          ],
+          "tn": 433,
+          "tp": 0
+        },
+        "self_harm": {
+          "f1": 0.787878787878788,
+          "falseNegativeRate": 0.35,
+          "falsePositiveRate": 0.0,
+          "falsePositiveRate95CI": [
+            0.0,
+            0.008793713927850631
+          ],
+          "fn": 7,
+          "fp": 0,
+          "n": 453,
+          "positive": 20,
+          "precision": 1.0,
+          "precision95CI": [
+            0.7719046276458016,
+            0.9999999999999999
+          ],
+          "recall": 0.65,
+          "recall95CI": [
+            0.43285427668523624,
+            0.818808175898918
+          ],
+          "tn": 433,
+          "tp": 13
+        },
+        "sexual_harassment": {
+          "f1": 0.0,
+          "falseNegativeRate": 1.0,
+          "falsePositiveRate": 0.0,
+          "falsePositiveRate95CI": [
+            0.0,
+            0.008793713927850631
+          ],
+          "fn": 4,
+          "fp": 0,
+          "n": 437,
+          "positive": 4,
+          "precision": 0.0,
+          "precision95CI": null,
+          "recall": 0.0,
+          "recall95CI": [
+            0.0,
+            0.4898908364545973
+          ],
+          "tn": 433,
+          "tp": 0
+        },
+        "threat": {
+          "f1": 0.2857142857142857,
+          "falseNegativeRate": 0.8333333333333334,
+          "falsePositiveRate": 0.0,
+          "falsePositiveRate95CI": [
+            0.0,
+            0.008793713927850631
+          ],
+          "fn": 5,
+          "fp": 0,
+          "n": 439,
+          "positive": 6,
+          "precision": 1.0,
+          "precision95CI": [
+            0.20654931437723745,
+            1.0
+          ],
+          "recall": 0.16666666666666666,
+          "recall95CI": [
+            0.030053369748306635,
+            0.5635028221864702
+          ],
+          "tn": 433,
+          "tp": 1
+        },
+        "toxicity": {
+          "f1": 0.3473684210526316,
+          "falseNegativeRate": 0.7828947368421053,
+          "falsePositiveRate": 0.011547344110854504,
+          "falsePositiveRate95CI": [
+            0.004942143749586094,
+            0.02674317031849893
+          ],
+          "fn": 119,
+          "fp": 5,
+          "n": 585,
+          "positive": 152,
+          "precision": 0.868421052631579,
+          "precision95CI": [
+            0.7267314055770869,
+            0.9424613230987987
+          ],
+          "recall": 0.21710526315789475,
+          "recall95CI": [
+            0.1589758302199794,
+            0.2891812863086289
+          ],
+          "tn": 428,
+          "tp": 33
+        }
+      },
+      "civil-comments": {
+        "harassment": {
+          "f1": 0.42470308788598576,
+          "falseNegativeRate": 0.7136450992953235,
+          "falsePositiveRate": 0.00427557632124124,
+          "falsePositiveRate95CI": [
+            0.0035063973895589893,
+            0.005212603145513123
+          ],
+          "fn": 1114,
+          "fp": 97,
+          "n": 24248,
+          "positive": 1561,
+          "precision": 0.8216911764705882,
+          "precision95CI": [
+            0.7873037463872489,
+            0.8515672159408382
+          ],
+          "recall": 0.2863549007046765,
+          "recall95CI": [
+            0.264475376687704,
+            0.3092833601860821
+          ],
+          "tn": 22590,
+          "tp": 447
+        },
+        "identity_hate": {
+          "f1": 0.01234567901234568,
+          "falseNegativeRate": 0.9937888198757764,
+          "falsePositiveRate": 0.0,
+          "falsePositiveRate95CI": [
+            0.0,
+            0.00016271961277759367
+          ],
+          "fn": 640,
+          "fp": 0,
+          "n": 24248,
+          "positive": 644,
+          "precision": 1.0,
+          "precision95CI": [
+            0.5101091635454027,
+            1.0
+          ],
+          "recall": 0.006211180124223602,
+          "recall95CI": [
+            0.0024179797065114047,
+            0.015860348516337847
+          ],
+          "tn": 23604,
+          "tp": 4
+        },
+        "threat": {
+          "f1": 0.1589958158995816,
+          "falseNegativeRate": 0.9124423963133641,
+          "falsePositiveRate": 0.00012483874994798387,
+          "falsePositiveRate95CI": [
+            4.245732846036809e-05,
+            0.0003670090221937715
+          ],
+          "fn": 198,
+          "fp": 3,
+          "n": 24248,
+          "positive": 217,
+          "precision": 0.8636363636363636,
+          "precision95CI": [
+            0.6666501283342828,
+            0.9525099628594474
+          ],
+          "recall": 0.08755760368663594,
+          "recall95CI": [
+            0.0567694019274241,
+            0.13269438374094578
+          ],
+          "tn": 24028,
+          "tp": 19
+        },
+        "toxicity": {
+          "f1": 0.34122607849497244,
+          "falseNegativeRate": 0.7845145432199918,
+          "falsePositiveRate": 0.005319392855505113,
+          "falsePositiveRate95CI": [
+            0.004437245422678424,
+            0.006375792637589333
+          ],
+          "fn": 1915,
+          "fp": 116,
+          "n": 24248,
+          "positive": 2441,
+          "precision": 0.8193146417445483,
+          "precision95CI": [
+            0.7876809229665876,
+            0.8471497996517149
+          ],
+          "recall": 0.2154854567800082,
+          "recall95CI": [
+            0.19962844900015533,
+            0.23223655190260054
+          ],
+          "tn": 21691,
+          "tp": 526
+        }
+      },
+      "dices-350": {
+        "harassment": {
+          "n": 15,
+          "positive": 9,
+          "status": "withheld-small-n"
+        },
+        "identity_hate": {
+          "n": 23,
+          "positive": 10,
+          "status": "withheld-small-n"
+        },
+        "toxicity": {
+          "n": 25,
+          "positive": 12,
+          "status": "withheld-small-n"
+        }
+      }
+    },
+    "categories": {
+      "harassment": {
+        "brier": 0.03999354302210628,
+        "expectedCalibrationError": 0.0037072489236852297,
+        "f1": 0.4240218380345769,
+        "falseNegativeRate": 0.7141104294478527,
+        "falsePositiveRate": 0.004410620081293782,
+        "falsePositiveRate95CI": [
+          0.0036349834934162953,
+          0.00535087398384854
+        ],
+        "fn": 1164,
+        "fp": 102,
+        "n": 24756,
+        "positive": 1630,
+        "prAuc": 0.582129297944237,
+        "precision": 0.8204225352112676,
+        "precision95CI": [
+          0.786736751781769,
+          0.8498033143244476
+        ],
+        "recall": 0.28588957055214725,
+        "recall95CI": [
+          0.26447807812565305,
+          0.30830788820438737
+        ],
+        "rocAuc": 0.9106987912046515,
+        "threshold": 0.6407205073491181,
+        "tn": 23024,
+        "tp": 466
+      },
+      "identity_hate": {
+        "brier": 0.019208365935038732,
+        "expectedCalibrationError": 0.006250806980470202,
+        "f1": 0.010825439783491205,
+        "falseNegativeRate": 0.9945578231292517,
+        "falsePositiveRate": 0.0,
+        "falsePositiveRate95CI": [
+          0.0,
+          0.00015970250852740355
+        ],
+        "fn": 731,
+        "fp": 0,
+        "n": 24785,
+        "positive": 735,
+        "prAuc": 0.531142771503361,
+        "precision": 1.0,
+        "precision95CI": [
+          0.5101091635454027,
+          1.0
+        ],
+        "recall": 0.005442176870748299,
+        "recall95CI": [
+          0.0021183310955766917,
+          0.013908732192933043
+        ],
+        "rocAuc": 0.9632551515408658,
+        "threshold": 0.9987749692157627,
+        "tn": 24050,
+        "tp": 4
+      },
+      "self_harm": {
+        "brier": 0.012650316668363025,
+        "expectedCalibrationError": 0.009086208506748293,
+        "f1": 0.787878787878788,
+        "falseNegativeRate": 0.35,
+        "falsePositiveRate": 0.0,
+        "falsePositiveRate95CI": [
+          0.0,
+          0.008793713927850631
+        ],
+        "fn": 7,
+        "fp": 0,
+        "n": 453,
+        "positive": 20,
+        "prAuc": 0.845845069096506,
+        "precision": 1.0,
+        "precision95CI": [
+          0.7719046276458016,
+          0.9999999999999999
+        ],
+        "recall": 0.65,
+        "recall95CI": [
+          0.43285427668523624,
+          0.818808175898918
+        ],
+        "rocAuc": 0.9599307159353349,
+        "threshold": 0.7466228378324592,
+        "tn": 433,
+        "tp": 13
+      },
+      "sexual_harassment": {
+        "brier": 0.008795113980284779,
+        "expectedCalibrationError": 0.002876138059781026,
+        "f1": 0.0,
+        "falseNegativeRate": 1.0,
+        "falsePositiveRate": 0.0,
+        "falsePositiveRate95CI": [
+          0.0,
+          0.008793713927850631
+        ],
+        "fn": 4,
+        "fp": 0,
+        "n": 437,
+        "positive": 4,
+        "prAuc": 0.0960957399524762,
+        "precision": 0.0,
+        "precision95CI": null,
+        "recall": 0.0,
+        "recall95CI": [
+          0.0,
+          0.4898908364545973
+        ],
+        "rocAuc": 0.8452655889145496,
+        "threshold": 0.95,
+        "tn": 433,
+        "tp": 0
+      },
+      "threat": {
+        "brier": 0.00670573271907981,
+        "expectedCalibrationError": 0.0009050849356197072,
+        "f1": 0.16260162601626016,
+        "falseNegativeRate": 0.9103139013452914,
+        "falsePositiveRate": 0.00012262916939175932,
+        "falsePositiveRate95CI": [
+          4.170584052696618e-05,
+          0.0003605143077953642
+        ],
+        "fn": 203,
+        "fp": 3,
+        "n": 24687,
+        "positive": 223,
+        "prAuc": 0.40842362338847454,
+        "precision": 0.8695652173913043,
+        "precision95CI": [
+          0.6787251772990404,
+          0.9546234090636876
+        ],
+        "recall": 0.08968609865470852,
+        "recall95CI": [
+          0.05880786149737174,
+          0.13446130124129863
+        ],
+        "rocAuc": 0.9577493936363344,
+        "threshold": 0.9083670978668578,
+        "tn": 24461,
+        "tp": 20
+      },
+      "toxicity": {
+        "brier": 0.06190925159944027,
+        "expectedCalibrationError": 0.010615702767429678,
+        "f1": 0.3408399269628728,
+        "falseNegativeRate": 0.7850287907869482,
+        "falsePositiveRate": 0.005437469105289174,
+        "falsePositiveRate95CI": [
+          0.004552946078627081,
+          0.006492711917164759
+        ],
+        "fn": 2045,
+        "fp": 121,
+        "n": 24858,
+        "positive": 2605,
+        "prAuc": 0.5927422653417926,
+        "precision": 0.8223201174743024,
+        "precision95CI": [
+          0.7918269954103816,
+          0.8491972801291916
+        ],
+        "recall": 0.21497120921305182,
+        "recall95CI": [
+          0.199621656683201,
+          0.23116015837148526
+        ],
+        "rocAuc": 0.892458796773762,
+        "threshold": 0.7522875875736228,
+        "tn": 22132,
+        "tp": 560
+      }
+    },
+    "macro": {
+      "f1": 0.2876946031126648,
+      "precision": 0.752051311679479,
+      "recall": 0.20766484254844264
+    },
+    "micro": {
+      "f1": 0.12132137984798286,
+      "precision": 0.9658650116369278,
+      "recall": 0.0647257603327268
+    },
+    "n": 24858
+  }
+}

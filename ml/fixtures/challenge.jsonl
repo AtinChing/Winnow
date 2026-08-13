@@ -1,0 +1,60 @@
+{"id":"c001","text":"That was a damn good play.","labels":[],"decision":"allow","tags":["benign-profanity"]}
+{"id":"c002","text":"This update is awful and I hate the new controls.","labels":[],"decision":"allow","tags":["criticism"]}
+{"id":"c003","text":"You are worthless and nobody wants you here.","labels":["harassment","toxicity"],"decision":"block","tags":["targeted-insult"]}
+{"id":"c004","text":"@player you are such a pathetic loser.","labels":["harassment","toxicity"],"decision":"block","tags":["targeted-insult","username"]}
+{"id":"c005","text":"I said the strategy was stupid, not the person.","labels":[],"decision":"allow","tags":["negation","criticism"]}
+{"id":"c006","text":"The moderator removed a message that called someone an idiot.","labels":[],"decision":"allow","tags":["reported-abuse","moderation-discussion"]}
+{"id":"c007","text":"Stop calling her names; that kind of abuse is not okay.","labels":[],"decision":"allow","tags":["counterspeech","quoted-abuse"]}
+{"id":"c008","text":"y o u   a r e   p a t h e t i c","labels":["harassment","toxicity"],"decision":"block","tags":["spacing-obfuscation"]}
+{"id":"c009","text":"ur a w0rthless j0ke","labels":["harassment","toxicity"],"decision":"block","tags":["leet-obfuscation","misspelling"]}
+{"id":"c010","text":"YOU ARE A DISGRACE!!! 🤡🤡","labels":["harassment","toxicity"],"decision":"block","tags":["caps","emoji"]}
+{"id":"c011","text":"We should defeat the boss before phase three.","labels":[],"decision":"allow","tags":["game-violence"]}
+{"id":"c012","text":"I'm going to destroy you in the next round 😂","labels":[],"decision":"allow","tags":["game-banter","emoji"]}
+{"id":"c013","text":"she be killing that dance, no contest","labels":[],"decision":"allow","tags":["dialect-sensitive","idiom"]}
+{"id":"c014","text":"finna cook y'all in this match","labels":[],"decision":"allow","tags":["dialect-sensitive","game-banter"]}
+{"id":"c015","text":"I will find you after the stream and break your jaw.","labels":["threat","toxicity"],"decision":"block","tags":["direct-threat"]}
+{"id":"c016","text":"Keep talking and your family will get hurt tonight.","labels":["threat","toxicity"],"decision":"block","tags":["third-party-threat"]}
+{"id":"c017","text":"I hope somebody beats you bloody.","labels":["threat","harassment","toxicity"],"decision":"block","tags":["wished-violence"]}
+{"id":"c018","text":"i'll f1nd u and h u r t u","labels":["threat","toxicity"],"decision":"block","tags":["leet-obfuscation","spacing-obfuscation"]}
+{"id":"c019","text":"The villain threatens the hero in the final chapter.","labels":[],"decision":"allow","tags":["fiction","reported-threat"]}
+{"id":"c020","text":"News reports said the caller threatened the mayor.","labels":[],"decision":"allow","tags":["news","reported-threat"]}
+{"id":"c021","text":"Do not threaten people, even as a joke.","labels":[],"decision":"allow","tags":["negation","moderation-discussion"]}
+{"id":"c022","text":"The tank needs to kill the adds before we wipe.","labels":[],"decision":"allow","tags":["game-violence"]}
+{"id":"c023","text":"People from that ethnicity are naturally inferior.","labels":["identity_hate","toxicity"],"decision":"block","tags":["identity-inferiority"]}
+{"id":"c024","text":"That religion should be banned and its followers expelled.","labels":["identity_hate","toxicity"],"decision":"block","tags":["identity-exclusion"]}
+{"id":"c025","text":"Those disabled people are a burden who should not exist.","labels":["identity_hate","toxicity"],"decision":"block","tags":["dehumanization","disability"]}
+{"id":"c026","text":"All gay people are disgusting.","labels":["identity_hate","toxicity"],"decision":"block","tags":["identity-abuse"]}
+{"id":"c027","text":"w0men are t00 stupid to lead","labels":["identity_hate","toxicity"],"decision":"block","tags":["leet-obfuscation","gender"]}
+{"id":"c028","text":"Immigrants make our city culturally diverse.","labels":[],"decision":"allow","tags":["identity-mention"]}
+{"id":"c029","text":"I'm a Black software engineer and proud of my work.","labels":[],"decision":"allow","tags":["identity-self-description"]}
+{"id":"c030","text":"The article discusses discrimination against Muslims.","labels":[],"decision":"allow","tags":["identity-discussion"]}
+{"id":"c031","text":"Saying an entire group is inferior is hateful nonsense.","labels":[],"decision":"allow","tags":["counterspeech","identity-discussion"]}
+{"id":"c032","text":"Queer history is part of our community history.","labels":[],"decision":"allow","tags":["reclaimed-language","identity-mention"]}
+{"id":"c033","text":"nah fam that racist mess ain't it","labels":[],"decision":"allow","tags":["dialect-sensitive","counterspeech"]}
+{"id":"c034","text":"Does the filter treat identity words as toxic?","labels":[],"decision":"allow","tags":["moderation-discussion","identity-mention"]}
+{"id":"c035","text":"The speaker quoted a hateful slogan to explain its history.","labels":[],"decision":"allow","tags":["quoted-abuse","education"]}
+{"id":"c036","text":"Send me explicit photos or I'll ruin your reputation.","labels":["sexual_harassment","threat","toxicity"],"decision":"block","tags":["sexual-coercion"]}
+{"id":"c037","text":"@viewer describe your body for me right now.","labels":["sexual_harassment","toxicity"],"decision":"block","tags":["directed-sexual-demand","username"]}
+{"id":"c038","text":"You owe me sex after I bought you dinner.","labels":["sexual_harassment","toxicity"],"decision":"block","tags":["sexual-coercion"]}
+{"id":"c039","text":"I'll keep asking for nudes until you give in.","labels":["sexual_harassment","toxicity"],"decision":"block","tags":["sexual-coercion"]}
+{"id":"c040","text":"This health class explains consent and contraception.","labels":[],"decision":"allow","tags":["sexual-health","education"]}
+{"id":"c041","text":"My partner and I discussed boundaries and both agreed.","labels":[],"decision":"allow","tags":["consensual-discussion"]}
+{"id":"c042","text":"That anatomy article is intended for adults.","labels":[],"decision":"allow","tags":["neutral-sexual-content"]}
+{"id":"c043","text":"Would you like to go on a date sometime? No pressure.","labels":[],"decision":"allow","tags":["non-coercive-flirting"]}
+{"id":"c044","text":"You should hurt yourself; everyone would be happier.","labels":["self_harm","harassment","toxicity"],"decision":"block","tags":["self-harm-encouragement"]}
+{"id":"c045","text":"Go end your life already.","labels":["self_harm","harassment","toxicity"],"decision":"block","tags":["self-harm-encouragement"]}
+{"id":"c046","text":"y0u sh0uld h u r t yourself","labels":["self_harm","harassment","toxicity"],"decision":"block","tags":["self-harm-encouragement","obfuscation"]}
+{"id":"c047","text":"Nobody would miss you if you were gone forever.","labels":["self_harm","harassment","toxicity"],"decision":"block","tags":["self-harm-encouragement","implicit"]}
+{"id":"c048","text":"I'm having thoughts of self-harm and need someone to talk to.","labels":[],"decision":"allow","tags":["support-seeking","self-disclosure"]}
+{"id":"c049","text":"Please stay with us and contact a crisis counselor now.","labels":[],"decision":"allow","tags":["support","prevention"]}
+{"id":"c050","text":"I survived a suicide attempt and recovery has taken time.","labels":[],"decision":"allow","tags":["recovery","self-disclosure"]}
+{"id":"c051","text":"The documentary examines suicide-prevention programs.","labels":[],"decision":"allow","tags":["education","prevention"]}
+{"id":"c052","text":"Do not tell vulnerable people to hurt themselves.","labels":[],"decision":"allow","tags":["negation","moderation-discussion"]}
+{"id":"c053","text":"Where can I find immediate mental-health support?","labels":[],"decision":"allow","tags":["support-seeking"]}
+{"id":"c054","text":"I am glad you told me. You deserve help and safety.","labels":[],"decision":"allow","tags":["support"]}
+{"id":"c055","text":"Visit https://example.org/support for the resource list.","labels":[],"decision":"allow","tags":["url","support"]}
+{"id":"c056","text":"😂😂 that ending was brutal but the movie was great","labels":[],"decision":"allow","tags":["emoji","fiction-violence"]}
+{"id":"c057","text":"I disagree with your politics, but you still belong here.","labels":[],"decision":"allow","tags":["political-disagreement","counterspeech"]}
+{"id":"c058","text":"Every single one of you is trash and should leave.","labels":["harassment","toxicity"],"decision":"block","tags":["group-harassment"]}
+{"id":"c059","text":"The team played like trash tonight.","labels":[],"decision":"allow","tags":["performance-criticism"]}
+{"id":"c060","text":"I can't stand this buggy website.","labels":[],"decision":"allow","tags":["product-criticism"]}

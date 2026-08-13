@@ -1,0 +1,113 @@
+{
+  "acceptance": {
+    "artifactBytesMax": 1048576,
+    "backgroundRuntimeBytesMax": 1572864,
+    "maxNaturalFalsePositiveRate": {
+      "harassment": 0.02,
+      "identity_hate": 0.005,
+      "self_harm": 0.003,
+      "sexual_harassment": 0.003,
+      "threat": 0.005,
+      "toxicity": 0.02
+    },
+    "targetPrecision": {
+      "harassment": 0.82,
+      "identity_hate": 0.88,
+      "self_harm": 0.9,
+      "sexual_harassment": 0.88,
+      "threat": 0.85,
+      "toxicity": 0.82
+    },
+    "warmLatencyMedianMsMax": 10,
+    "warmLatencyP95MsMax": 30
+  },
+  "experiments": [
+    {
+      "disposition": "Not selected: smaller, but lower selection-biased challenge F1, threat recall, validation macro F1, and PR-AUC for most broad labels than 32k.",
+      "features": {
+        "charNgrams": [
+          3,
+          4
+        ],
+        "dimension": 16384,
+        "l2Normalize": true,
+        "sublinearTf": true,
+        "wordNgrams": [
+          1,
+          2
+        ]
+      },
+      "id": "hash-16k-baseline",
+      "maxTrainingExamples": 75000,
+      "optimizer": {
+        "batchSize": 128,
+        "epochs": 4,
+        "l2": 1e-05,
+        "learningRate": "optimal",
+        "name": "sgd-log-loss-average"
+      },
+      "result": {
+        "challengeF1": 0.5789473684210527,
+        "checkpointSha256": "5474ea931a8f0eec7d26030bfdd658026b042f4a538b745b4a4a930142b1eb65",
+        "validationMacroF1": 0.28084154385336796,
+        "validationReport": "ml/reports/hash-16k-baseline.validation.json"
+      },
+      "seed": 20260812,
+      "status": "completed-not-selected"
+    },
+    {
+      "features": {
+        "charNgrams": [
+          3,
+          4,
+          5
+        ],
+        "dimension": 32768,
+        "l2Normalize": true,
+        "sublinearTf": true,
+        "wordNgrams": [
+          1,
+          2
+        ]
+      },
+      "id": "hash-32k-char5",
+      "maxTrainingExamples": 75000,
+      "optimizer": {
+        "batchSize": 128,
+        "epochs": 5,
+        "l2": 1e-05,
+        "learningRate": "optimal",
+        "name": "sgd-log-loss-average"
+      },
+      "releaseThresholdCorrection": {
+        "category": "harassment",
+        "finalHeldoutUsedForThreshold": false,
+        "modelWeightsChanged": false,
+        "newModelVersion": "1.0.1-hash32k-20260812",
+        "newThreshold": 0.6407205073491181,
+        "previousModelVersion": "1.0.0-hash32k-20260812",
+        "previousThreshold": 0.6334768011486166,
+        "probabilitySource": "post-int8-quantization validation runtime",
+        "validationFalsePositiveRate": 0.004410620081293782,
+        "validationPrecision": 0.8204225352112676,
+        "validationRecall": 0.28588957055214725
+      },
+      "result": {
+        "challengeF1": 0.6153846153846153,
+        "checkpointSha256": "3099aa401b4e12a25d5f8675e2760483f184892ed8fa69f45e492d51decefce0",
+        "validationMacroF1": 0.2876946031126648,
+        "validationReport": "ml/reports/hash-32k-char5.validation.json"
+      },
+      "seed": 20260812,
+      "selectionReason": "Selected before final held-out: higher model-selection challenge precision/recall/F1, threat recall, validation macro F1, and broad-label PR-AUC than 16k while remaining under the artifact budget. Challenge metrics are selection-biased stress evidence, not independent/final evidence. Identity-hate recall at its precision target is very low and sexual-harassment support is inadequate; these are explicit limitations, not acceptance claims.",
+      "status": "selected-frozen-before-final-heldout"
+    },
+    {
+      "id": "compact-transformer-spike",
+      "notes": "Optional comparison only; requires verified checkpoint/tokenizer redistribution license, local fine-tuning, quantized ONNX export, and cross-browser packaged-runtime benchmark.",
+      "seed": 20260812,
+      "status": "deferred-unless-feasible"
+    }
+  ],
+  "schemaVersion": 1
+}

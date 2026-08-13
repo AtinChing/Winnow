@@ -1,6 +1,16 @@
 node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+.ml-cache/
+ml/data/raw/
+ml/data/processed/
+ml/checkpoints/
+ml/experiments/runs/
+*.parquet
 dist/
 dist-firefox/
+chrome-artifacts/
 web-ext-artifacts/
 coverage/
 playwright-report/

@@ -1,9 +1,20 @@
 import ts from 'typescript';
+import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import { dirname, extname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const artifactBytes = await readFile(resolve(root, 'src/ml/generated/model-artifact.json'));
+const artifact = JSON.parse(artifactBytes);
+const modelIntegrity = JSON.parse(await readFile(resolve(root, 'src/ml/generated/model-integrity.json'), 'utf8'));
+const artifactDigest = createHash('sha256').update(artifactBytes).digest('hex');
+if (
+  artifact.modelVersion === 'pending-training' ||
+  modelIntegrity.modelVersion !== artifact.modelVersion ||
+  modelIntegrity.bytes !== artifactBytes.byteLength ||
+  modelIntegrity.sha256 !== artifactDigest
+) throw new Error('Privacy verification found a stale or invalid local model artifact');
 
 async function files(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -35,7 +46,11 @@ for (const path of (await files(resolve(root, 'src'))).filter((path) => extname(
   visit(source);
 }
 
-const bundleFiles = (await files(resolve(root, 'dist'))).filter((path) => extname(path) === '.js');
+const packagedFiles = await files(resolve(root, 'dist'));
+const bundleFiles = packagedFiles.filter((path) => extname(path) === '.js');
+for (const path of packagedFiles.filter((path) => extname(path) === '.map')) {
+  violations.push([path, 'release source map']);
+}
 const networkToken = /\b(fetch|importScripts|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b/;
 const remoteUrl = /https?:\/\/[^\s'"`]+/i;
 for (const path of bundleFiles) {
@@ -47,6 +62,16 @@ for (const path of bundleFiles) {
 const modelExtensions = new Set(['.onnx', '.tflite', '.wasm', '.bin', '.safetensors', '.pt']);
 for (const path of await files(resolve(root, 'dist'))) {
   if (modelExtensions.has(extname(path))) violations.push([path, 'unexpected model/data payload']);
+}
+
+const weightMarker = artifact.quantization.weightsBase64.slice(0, 96);
+const backgroundPath = resolve(root, 'dist/background/service-worker.js');
+const backgroundCode = await readFile(backgroundPath, 'utf8');
+if (!backgroundCode.includes(weightMarker)) violations.push([backgroundPath, 'expected verified local model payload is absent']);
+for (const path of packagedFiles.filter((path) => path !== backgroundPath)) {
+  if ((await readFile(path)).includes(Buffer.from(weightMarker))) {
+    violations.push([path, 'local model payload duplicated outside shared background']);
+  }
 }
 
 if (violations.length) {

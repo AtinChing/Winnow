@@ -4,6 +4,7 @@ import { ContentController } from '../../src/content/controller';
 import { DomActions } from '../../src/content/dom-actions';
 import { Pipeline } from '../../src/content/pipeline';
 import { defaultSettings, type Settings } from '../../src/shared/settings';
+import type { ClassificationResult, ClassifierStatus, ToxicityClassifier } from '../../src/ml/types';
 
 const selector = '[data-message]';
 const adapter: ChatAdapter = {
@@ -43,7 +44,22 @@ function message(text: string, author?: string): HTMLElement {
   return node;
 }
 
-function setup(initial = settings()) {
+class DeferredClassifier implements ToxicityClassifier {
+  readonly classify = vi.fn((_text: string, _signal?: AbortSignal) => new Promise<ClassificationResult>((resolve) => {
+    this.resolvers.push(resolve);
+  }));
+  readonly shutdown = vi.fn();
+  readonly resolvers: Array<(result: ClassificationResult) => void> = [];
+  ready = async () => undefined;
+  status = (): ClassifierStatus => 'ready';
+}
+
+const scored = (harassment: number): ClassificationResult => ({
+  disposition:'scored', modelVersion:'test', normalizedText:'message',
+  scores:{ harassment, threat:0, identity_hate:0, sexual_harassment:0, self_harm:0, toxicity:0 }
+});
+
+function setup(initial = settings(), classifierFactory?: () => ToxicityClassifier) {
   let current = initial;
   const sendMessage = vi.fn(async () => undefined);
   const pipelines: Pipeline[] = [];
@@ -54,7 +70,7 @@ function setup(initial = settings()) {
     getAdapter: vi.fn(() => adapter),
     createActions: () => new DomActions(),
     createPipeline: () => {
-      const pipeline = new Pipeline();
+      const pipeline = classifierFactory ? new Pipeline(classifierFactory()) : new Pipeline();
       pipelines.push(pipeline);
       return pipeline;
     },
@@ -221,5 +237,60 @@ describe('ContentController DOM lifecycle', () => {
     });
     await expect(failure.start()).rejects.toThrow('storage');
     expect(document.querySelector('[title="Show all filtered messages"]')).toBeNull();
+  });
+
+  it('keeps messages visible until ML resolves and then applies a category reason once', async () => {
+    const chat = document.createElement('section');
+    chat.dataset.chat = '1';
+    const item = message('you are a worthless embarrassment');
+    chat.append(item);
+    document.body.append(chat);
+    const classifiers: DeferredClassifier[] = [];
+    const test = setup(settings({
+      filters:{ ...settings().filters, wordlist:false, ml:true },
+      mlThresholds:{ harassment:.8 }
+    }), () => {
+      const classifier = new DeferredClassifier();
+      classifiers.push(classifier);
+      return classifier;
+    });
+    await test.controller.start();
+    await settle();
+    const active = classifiers.at(-1)!;
+    expect(active.classify).toHaveBeenCalledOnce();
+    expect(item.style.display).toBe('');
+    active.resolvers[0](scored(.99));
+    await settle();
+    expect(item.style.display).toBe('none');
+    expect(document.querySelector('[data-winnow-placeholder]')?.textContent).toContain('targeted harassment');
+    expect(test.sendMessage).toHaveBeenCalledWith({ type:'filtered', count:1 });
+    test.controller.destroy();
+  });
+
+  it('aborts and discards an ML result after settings disable the run', async () => {
+    const chat = document.createElement('section');
+    chat.dataset.chat = '1';
+    const item = message('you are a worthless embarrassment');
+    chat.append(item);
+    document.body.append(chat);
+    const classifiers: DeferredClassifier[] = [];
+    const test = setup(settings({
+      filters:{ ...settings().filters, wordlist:false, ml:true },
+      mlThresholds:{ harassment:.8 }
+    }), () => {
+      const classifier = new DeferredClassifier();
+      classifiers.push(classifier);
+      return classifier;
+    });
+    await test.controller.start();
+    await settle();
+    const active = classifiers.at(-1)!;
+    test.setSettings(settings({ enabledOrigins:{ 'https://chat.example':false } }));
+    await test.controller.settingsChanged();
+    active.resolvers[0](scored(.99));
+    await settle();
+    expect(active.shutdown).toHaveBeenCalledOnce();
+    expect(item.style.display).toBe('');
+    expect(test.sendMessage).not.toHaveBeenCalled();
   });
 });

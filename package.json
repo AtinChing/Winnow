@@ -6,6 +6,10 @@
     "clean": "node scripts/clean.mjs",
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && node build.mjs",
+    "build:chrome": "npm run build",
+    "package:chrome": "npm run build:chrome && node scripts/package-chrome.mjs",
+    "verify:chrome": "node scripts/verify-chrome-package.mjs",
+    "test:chrome": "node scripts/test-chrome.mjs",
     "build:firefox": "npm run build && node scripts/package-firefox.mjs",
     "firefox": "npm run build:firefox && npx --yes web-ext@10.6.0 run --config web-ext-config.cjs",
     "lint:firefox": "npm run build:firefox && npx --yes web-ext@10.6.0 lint --config web-ext-config.cjs",
@@ -16,12 +20,13 @@
     "test:unit": "vitest run --project unit",
     "test:integration": "vitest run --project integration",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "npm run build && playwright test",
+    "test:e2e": "npm run build:chrome && playwright test",
     "test:e2e:install": "playwright install chromium",
     "verify:package": "node scripts/verify-packages.mjs",
     "verify:privacy": "node scripts/verify-privacy.mjs",
-    "check": "npm run test:coverage && npm run build:firefox && npm run build:safari && npm run verify:package && npm run verify:privacy",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "verify:ml": "npm run build && node scripts/verify-ml-runtime.mjs",
+    "check": "npm run test:coverage && npm run package:chrome && npm run build:firefox && npm run build:safari && npm run verify:chrome && npm run verify:package && npm run verify:privacy && node scripts/verify-ml-runtime.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
