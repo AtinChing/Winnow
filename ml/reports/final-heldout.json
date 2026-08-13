@@ -1,4 +1,9 @@
 {
+  "challengeUse": {
+    "independentEvidence": false,
+    "role": "model-selection-stress",
+    "selectionBiased": true
+  },
   "challenge": {
     "byTag": {
       "benign-profanity": {
@@ -290,29 +295,29 @@
     "bySource": {
       "aegis-2": {
         "harassment": {
-          "f1": 0.2978723404255319,
-          "falseNegativeRate": 0.7941176470588235,
+          "f1": 0.2857142857142857,
+          "falseNegativeRate": 0.803921568627451,
           "falsePositiveRate": 0.026124818577648767,
           "falsePositiveRate95CI": [
             0.016588004722698352,
             0.040916433433340185
           ],
-          "fn": 81,
+          "fn": 82,
           "fp": 18,
           "n": 791,
           "positive": 102,
-          "precision": 0.5384615384615384,
+          "precision": 0.5263157894736842,
           "precision95CI": [
-            0.3856944827051576,
-            0.6843311439327215
+            0.3725897138449667,
+            0.6752097667747392
           ],
-          "recall": 0.20588235294117646,
+          "recall": 0.19607843137254902,
           "recall95CI": [
-            0.13878889510825387,
-            0.2943254943896656
+            0.13067067683868222,
+            0.28354752564250124
           ],
           "tn": 671,
-          "tp": 21
+          "tp": 20
         },
         "identity_hate": {
           "f1": 0.016129032258064516,
@@ -439,29 +444,29 @@
       },
       "civil-comments": {
         "harassment": {
-          "f1": 0.41327014218009483,
-          "falseNegativeRate": 0.7183462532299741,
-          "falsePositiveRate": 0.005533110837871069,
+          "f1": 0.4089609151572926,
+          "falseNegativeRate": 0.7228682170542635,
+          "falsePositiveRate": 0.005313542947479361,
           "falsePositiveRate95CI": [
-            0.00464954160826983,
-            0.006583477346628588
+            0.004449138137615791,
+            0.0063448191027865785
           ],
-          "fn": 1112,
-          "fp": 126,
+          "fn": 1119,
+          "fp": 121,
           "n": 24320,
           "positive": 1548,
-          "precision": 0.7758007117437722,
+          "precision": 0.78,
           "precision95CI": [
-            0.7395142002044315,
-            0.8083424390847618
+            0.7435036975465652,
+            0.8126121278303047
           ],
-          "recall": 0.28165374677002586,
+          "recall": 0.2771317829457364,
           "recall95CI": [
-            0.25980828541651657,
-            0.30458020532936203
+            0.25540782535290146,
+            0.29995912526049534
           ],
-          "tn": 22646,
-          "tp": 436
+          "tn": 22651,
+          "tp": 429
         },
         "identity_hate": {
           "f1": 0.0030257186081694403,
@@ -558,29 +563,29 @@
       },
       "hatexplain": {
         "harassment": {
-          "f1": 0.2492216148896423,
-          "falseNegativeRate": 0.8524979524979525,
-          "falsePositiveRate": 0.057432432432432436,
+          "f1": 0.2454192115491394,
+          "falseNegativeRate": 0.8552006552006552,
+          "falsePositiveRate": 0.055873180873180876,
           "falsePositiveRate95CI": [
-            0.05245166913077791,
-            0.06285479056309165
+            0.05095989421298861,
+            0.06122961818679006
           ],
-          "fn": 10409,
-          "fp": 442,
+          "fn": 10442,
+          "fp": 430,
           "n": 19906,
           "positive": 12210,
-          "precision": 0.8029424877396344,
+          "precision": 0.8043676069153776,
           "precision95CI": [
-            0.7859688626851126,
-            0.8188802220888981
+            0.7872588370865363,
+            0.8204143423968913
           ],
-          "recall": 0.1475020475020475,
+          "recall": 0.1447993447993448,
           "recall95CI": [
-            0.14132313882575964,
-            0.15390268926263406
+            0.13866927594710865,
+            0.15115284682690705
           ],
-          "tn": 7254,
-          "tp": 1801
+          "tn": 7266,
+          "tp": 1768
         },
         "identity_hate": {
           "f1": 0.008771929824561403,
@@ -638,32 +643,32 @@
       "harassment": {
         "brier": 0.20799738518321872,
         "expectedCalibrationError": 0.1815979640207826,
-        "f1": 0.27024115851834124,
-        "falseNegativeRate": 0.837167375784236,
-        "falsePositiveRate": 0.01880555822983858,
+        "f1": 0.2662583318321023,
+        "falseNegativeRate": 0.8401240354799163,
+        "falsePositiveRate": 0.01826000449279548,
         "falsePositiveRate95CI": [
-          0.0173555842392082,
-          0.020374158758983487
+          0.016831701514965727,
+          0.019807068501864075
         ],
-        "fn": 11609,
-        "fp": 586,
+        "fn": 11650,
+        "fp": 569,
         "n": 45028,
         "positive": 13867,
         "prAuc": 0.6212313748412972,
-        "precision": 0.7939521800281294,
+        "precision": 0.7957645369705671,
         "precision95CI": [
-          0.7786954203306855,
-          0.8084159144036518
+          0.7803922733549693,
+          0.8103222974639164
         ],
-        "recall": 0.16283262421576405,
+        "recall": 0.15987596452008365,
         "recall95CI": [
-          0.15678097546807668,
-          0.1690710265347617
+          0.15387041386158906,
+          0.16606990641354452
         ],
         "rocAuc": 0.7835369873429816,
-        "threshold": 0.6334768011486166,
-        "tn": 30575,
-        "tp": 2258
+        "threshold": 0.6407205073491181,
+        "tn": 30592,
+        "tp": 2217
       },
       "identity_hate": {
         "brier": 0.1482394376954391,
@@ -814,14 +819,14 @@
       }
     },
     "macro": {
-      "f1": 0.21848123874124648,
-      "precision": 0.5757270302822882,
-      "recall": 0.15510934791355582
+      "f1": 0.21781743429353997,
+      "precision": 0.5760290897726945,
+      "recall": 0.15461657129760908
     },
     "micro": {
-      "f1": 0.21840723259988035,
-      "precision": 0.7349289788614249,
-      "recall": 0.12826218500517264
+      "f1": 0.21708753368599662,
+      "precision": 0.7345491388044579,
+      "recall": 0.12736429115184167
     },
     "n": 45177
   },
@@ -835,7 +840,7 @@
     "The self-harm source signal is broader than encouragement; help-seeking challenge negatives are the release safeguard.",
     "English-only text classifier; text without sufficient English/Latin signal abstains at runtime."
   ],
-  "modelVersion": "1.0.0-hash32k-20260812",
+  "modelVersion": "1.0.1-hash32k-20260812",
   "schemaVersion": 1,
   "selectedExperiment": "hash-32k-char5",
   "selectionFrozenBeforeHeldout": true,
@@ -843,5 +848,18 @@
     "bytes": 21216173,
     "examples": 45177,
     "sha256": "9b770df6c4d8226340384ea0e09b659c71f1476fef86d38331404830dc2aaf73"
+  },
+  "thresholdOnlyReevaluation": {
+    "candidateChoiceChanged": false,
+    "category": "harassment",
+    "checkpointSha256": "3099aa401b4e12a25d5f8675e2760483f184892ed8fa69f45e492d51decefce0",
+    "finalHeldoutUsedForThreshold": false,
+    "modelWeightsChanged": false,
+    "newModelVersion": "1.0.1-hash32k-20260812",
+    "newThreshold": 0.6407205073491181,
+    "previousModelVersion": "1.0.0-hash32k-20260812",
+    "previousThreshold": 0.6334768011486166,
+    "purpose": "mechanical metric refresh after correcting the production runtime threshold",
+    "thresholdFrozenFrom": "validation post-int8-quantization probabilities only"
   }
 }

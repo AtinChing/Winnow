@@ -1,7 +1,9 @@
 # Winnow on-device toxicity classifier RFC
 
-Status: accepted for implementation on `codex/ml-classifier`  
-Owner: Winnow maintainers  
+Status: accepted for implementation on `codex/ml-classifier`
+
+Owner: Winnow maintainers
+
 Last updated: 2026-08-12
 
 ## Outcome and acceptance gates
@@ -15,7 +17,7 @@ The release candidate must satisfy every gate below:
 3. Categories are independently scored: harassment/insult, threat/violence directed at a person, identity-based hate, sexual harassment, self-harm encouragement, and general toxicity.
 4. English is the only supported language. Clearly non-English text is allowed with an `unsupported-language` outcome; short, emoji-only, or ambiguous text is allowed with an `insufficient-signal` outcome. Winnow never presents those outcomes as safe.
 5. Thresholds are tuned on validation data only and prioritize precision. Final held-out results are evaluated once after selection. Each category can abstain/allow instead of forcing a block.
-6. Reports include per-category precision, recall, F1, PR-AUC, ROC-AUC when defined, Brier score, expected calibration error, confusion counts, natural-prevalence and challenge results, source-held-out behavior, sample sizes, subgroup slices when the source provides them, artifact size, initialization time, and median/p95 inference latency.
+6. Reports include per-category precision, recall, F1, PR-AUC, ROC-AUC when defined, Brier score, expected calibration error, confusion counts, natural-prevalence and model-selection challenge results, source-held-out behavior, sample sizes, subgroup slices when the source provides them, artifact size, initialization time, and median/p95 inference latency. The challenge set is explicitly selection-biased and is never presented as independent evidence.
 7. Exact normalized duplicates cannot cross split boundaries. Near-duplicate clusters detected by token shingles are grouped before split assignment. The pipeline fails on cross-split leakage, schema changes, or source checksum changes.
 8. The checked-in artifact is at most 1 MiB before bundling and the shared background runtime is at most 1.5 MiB uncompressed. Warm single-message median must be under 10 ms and p95 under 30 ms on the development Apple Silicon machine. Queue overload, timeout, background failure, or unsupported language must visibly fail open to deterministic filters.
 9. Chromium, Firefox, and Safari builds contain the identical packaged model version. Firefox lint/package, Safari resource sync, typecheck, unit/integration tests, privacy scan, artifact integrity check, and a deterministic evaluation smoke all pass.
@@ -47,13 +49,13 @@ Label mapping is deliberately lossy and recorded per example:
 - HateXplain is a source-held-out stress evaluation. Majority `offensive` maps to harassment/general toxicity; majority `hatespeech` maps to identity hate/general toxicity only when annotator targets are not `None`. Repository licensing is documented, but the source is not used to derive redistributed weights.
 - NVIDIA Aegis 2.0 contributes auxiliary English safety prompts with human overall prompt labels and a published harm taxonomy. `Harassment`, `Threat`, `Hate/Identity Hate`, and broad toxicity map directly when the prompt is unsafe. Sexual harassment is mapped only when both `Sexual` and `Harassment` are present. The broad `Suicide and Self Harm` category is not treated as clean encouragement ground truth: it is an auxiliary signal, the product category remains conservative/default-off if narrow held-out support is inadequate, and help-seeking challenge negatives govern release acceptance. LLM-jury response labels and generated responses are not training targets for live-chat messages.
 - DICES is grouped by conversation item and aggregated across raters. Expert-unsafe responses with matching expert harm topics map only where semantics align. `Mental health/self harm` maps to self-harm encouragement only after support-seeking hard negatives remain negative; `Aggressive,Sexual` maps to sexual harassment. Broad `Sexual` or `Violent/Gory` tags alone are not silently relabeled as targeted harassment/threat. Unsafe abusive/identity topics can contribute to general toxicity. Rater labels represent subjective perception; disagreement is retained in evaluation metadata.
-- The repository challenge set is hand-authored and never included in training. It covers quoted/reported abuse, counterspeech, negation, moderation discussion, benign profanity, game/fiction violence, identity mentions, reclaimed/slang constructions, dialect-sensitive constructions, obfuscation, emoji/caps/usernames/URLs, and help-seeking versus encouragement.
+- The repository challenge set is hand-authored and never included in training. It covers quoted/reported abuse, counterspeech, negation, moderation discussion, benign profanity, game/fiction violence, identity mentions, reclaimed/slang constructions, dialect-sensitive constructions, obfuscation, emoji/caps/usernames/URLs, and help-seeking versus encouragement. It influenced candidate selection and is therefore selection-biased stress evidence, not an independent/final set.
 
 ## Splits and leakage controls
 
 Civil Comments' published train/validation/test partition is treated as a source boundary, then repaired: exact-normalized and near-duplicate clusters that occur in more than one partition are assigned to the earliest partition and removed from later partitions. Training sampling is deterministic and preserves a natural-prevalence component plus explicitly logged rare-label oversampling; validation/test prevalence is never rebalanced.
 
-DICES is grouped by `item_id`. HateXplain is grouped by normalized/near-duplicate post cluster. Group assignment uses a stable SHA-256 rank and fixed seed. Source-held-out reporting includes (a) HateXplain with no HateXplain training, (b) DICES evaluation groups excluded from DICES training, and (c) the repository challenge set. The final test partitions are not used for feature, calibration, or threshold decisions.
+DICES is grouped by `item_id`. HateXplain is grouped by normalized/near-duplicate post cluster. Group assignment uses a stable SHA-256 rank and fixed seed. Source-held-out reporting includes (a) HateXplain with no HateXplain training and (b) DICES evaluation groups excluded from DICES training. The separate repository challenge fixture is model-selection stress evidence. Final test partitions are not used for feature, calibration, model, or threshold decisions; any threshold-only final metric refresh records its validation provenance and leaves model selection unchanged.
 
 ## Candidate models and experiment policy
 
@@ -79,14 +81,14 @@ The learned model lives once in the extension's shared background execution cont
 - a bounded FIFO queue and fail-open overload result;
 - normalized-text LRU results;
 - in-flight deduplication;
-- per-request timeout and cancellation;
+- one shared deadline covering initialization and classification, plus cancellation;
 - background/protocol failure handling that allows the message through to deterministic filters;
 - status transitions (`idle`, `loading`, `ready`, `unavailable`, `error`);
 - shutdown when filtering is disabled.
 
 The content script keeps messages visible until classification completes. Every node evaluation has a generation and normalized-text fingerprint. A late response is discarded if the node was edited, removed, revealed, disabled, moved to another container, or superseded by a newer run. Cumulative counts use the last-counted fingerprint so async retries/settings refreshes cannot double-count the same hidden message.
 
-The model is compiled only into the non-web-accessible background bundle. One artifact object and one lazily decoded 196,608-byte `Int8Array` exist per live background context; clients retain only normalized-text LRU entries and request state. MV3 may unload and recreate that context, but cannot create one model per page frame. The verified release build is 282,143 bytes for the background bundle and 32,721 bytes for the content bundle. The build privacy check also fails if a model-weight prefix appears in the content bundle. These are bundle/structural measurements, not browser heap measurements.
+The model is compiled only into the non-web-accessible background bundle. One artifact object and one lazily decoded 196,608-byte `Int8Array` exist per live background context; clients retain only normalized-text LRU entries and request state. MV3 may unload and recreate that context, but cannot create one model per page frame. Release builds omit source maps. Package, privacy, and ML-integrity checks scan every Chromium, Firefox, Safari, and Firefox-archive resource and fail unless the model marker exists only in `background/service-worker.js`. These are bundle/structural measurements, not browser heap measurements.
 
 ## Settings and accessibility
 

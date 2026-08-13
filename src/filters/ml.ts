@@ -17,11 +17,15 @@ const reasons: Record<ToxicityCategory, string> = {
 };
 
 const sensitivityOffset: Record<Settings['sensitivity'], number> = { low: 0.06, medium: 0, high: -0.05 };
+const MAX_CONFIGURABLE_THRESHOLD = 0.999;
 
 export function effectiveMLThreshold(category: ToxicityCategory, settings: Settings): number {
   const explicit = settings.mlThresholds[category];
   if (explicit !== undefined) return explicit;
-  return Math.min(0.995, Math.max(0.5, modelRuntime.thresholds[category] + sensitivityOffset[settings.sensitivity]));
+  return Math.min(
+    MAX_CONFIGURABLE_THRESHOLD,
+    Math.max(0.5, modelRuntime.thresholds[category] + sensitivityOffset[settings.sensitivity])
+  );
 }
 
 export function mlFilterResult(result: ClassificationResult, settings: Settings): FilterResult {

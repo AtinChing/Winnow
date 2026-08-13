@@ -1,8 +1,11 @@
 # Winnow toxicity model card
 
-Model version: `1.0.0-hash32k-20260812`  
-Artifact SHA-256: `0958f6a45ce6c35a69da9a0298f5cc14be7e4ddfc72e13bae9ddbb2413929435`  
-Artifact size: 263,506 bytes  
+Model version: `1.0.1-hash32k-20260812`
+
+Artifact SHA-256: `7b9092332d30ae7a048b0e8f9cb919779d41c1167f0375ea65ead390a557bd4e`
+
+Artifact size: 263,662 bytes
+
 Last evaluated: 2026-08-12
 
 ## Summary and intended use
@@ -17,11 +20,11 @@ This release is useful for conservative, high-confidence filtering of targeted h
 
 | Category | Release status | Default | Evidence gate | Observed result and decision |
 | --- | --- | --- | --- | --- |
-| Targeted harassment | production-enabled, conservative | on | validation precision ≥0.82 and natural-source FPR ≤0.02; source shift disclosed | validation precision 0.816; final Civil FPR 0.006 and pooled precision 0.794. Recall is only 0.163 pooled, so the model misses most harassment. |
+| Targeted harassment | production-enabled, conservative | on | validation precision ≥0.82 and natural-source FPR ≤0.02; source shift disclosed | post-quantization validation precision 0.820/FPR 0.004; final Civil FPR 0.005 and pooled precision 0.796. Recall is only 0.160 pooled, so the model misses most harassment. |
 | Threat | production-enabled, high confidence | on | validation precision ≥0.85 and FPR ≤0.005 | validation precision 0.870; final precision 0.941/FPR 0.000. Recall is only 0.072. |
-| Identity-based hate | experimental | off | stable precision/recall on an independent identity source plus identity-mention hard negatives | final precision 0.390 and recall 0.004 at the frozen high threshold. Hard negatives are good, but capability is too weak for default use. |
-| Sexual harassment | experimental/insufficient evidence | off | at least 30 held-out positives and acceptable coercion challenge recall | only 4 validation and 9 final positives; final recall 0. No reliability claim is allowed. |
-| Self-harm encouragement | experimental/broad-source mismatch | off | narrow encouragement labels, ≥0.90 precision, and zero help-seeking/support false positives | source labels cover broader self-harm risk; final precision 0.650. Challenge help-seeking/support cases were allowed, but evidence does not justify default blocking. |
+| Identity-based hate | experimental | off | stable precision/recall on a source-held-out identity source plus identity-mention hard negatives | final precision 0.390 and recall 0.004 at the frozen high threshold. Selection-stress hard negatives are good, but capability is too weak for default use. |
+| Sexual harassment | experimental/insufficient evidence | off | at least 30 held-out positives and acceptable coercion stress recall | only 4 validation and 9 final positives; final recall 0. No reliability claim is allowed. |
+| Self-harm encouragement | experimental/broad-source mismatch | off | narrow encouragement labels, ≥0.90 precision, and zero help-seeking/support false positives | source labels cover broader self-harm risk; final precision 0.650. Selection-stress help-seeking/support cases were allowed, but this biased evidence does not justify default blocking. |
 | General toxicity | experimental/source-sensitive | off | precision ≥0.82 and stable FPR across natural and independent sources | Civil FPR 0.005, but evaluation-only HateXplain FPR 0.234 and pooled precision 0.679. Source shift is too large for default use. |
 
 Identity hate, sexual harassment, self-harm, and general toxicity controls are labeled experimental in settings. Enabling them is an explicit user choice. Raw scores are not displayed as certainty.
@@ -40,9 +43,9 @@ Raw data is not committed. The processed split contained 153,845 train, 24,858 v
 
 The fixed seed is 20260812. Training selects every positive plus deterministic stable-ID negatives up to 75,000 examples, creates a 32,768-column sparse matrix, and fits six independent average SGD log-loss heads with masked source labels and per-category positive weights. Synthetic policy examples have a documented weight of 12.0. No foundation model was trained.
 
-Two candidates were run. The 16k baseline used word 1–2 and character 3–4 grams. The selected 32k model added character 5-grams. Selection occurred before final held-out evaluation because 32k improved validation macro F1 (0.288 vs 0.281), threat recall, and challenge F1 (0.615 vs 0.579), while staying under the 1 MiB artifact budget. A compact transformer was deferred: the local environment had no pretrained checkpoint/runtime, and a large WASM/ONNX dependency with uneven cross-browser behavior did not earn its privacy, size, or reliability cost.
+Two candidates were run. The 16k baseline used word 1–2 and character 3–4 grams. The selected 32k model added character 5-grams. Selection occurred before final held-out evaluation because 32k improved validation macro F1 (0.288 vs 0.281), threat recall, and the model-selection challenge F1 (0.615 vs 0.579), while staying under the 1 MiB artifact budget. Because this challenge fixture influenced candidate choice, it is selection-biased stress evidence—not an independent or final evaluation. A compact transformer was deferred: the local environment had no pretrained checkpoint/runtime, and a large WASM/ONNX dependency with uneven cross-browser behavior did not earn its privacy, size, or reliability cost.
 
-Validation-only Platt scaling calibrates each head. Threshold search starts at 0.5, satisfies configured precision and false-positive-rate targets when possible, then maximizes recall. Sexual-harassment evidence is withheld for small sample size. The selected model/checkpoint/thresholds were frozen before the final test was read once. `post-selection-threshold-diagnostic.json` shows identity/threat validation tradeoffs but did not change the model or thresholds.
+Validation-only Platt scaling calibrates each head. Threshold search starts at 0.5, satisfies configured precision and false-positive-rate targets when possible, then maximizes recall. Sexual-harassment evidence is withheld for small sample size. The model/checkpoint and candidate choice were frozen before the final test was read once. Release review found that harassment's original `0.633476801` threshold met the gate on unquantized validation scores but produced only 0.815972 precision on the actual quantized runtime. Version 1.0.1 therefore reselected only that threshold from the same validation partition's post-int8 runtime probabilities: `0.640720507`, precision 0.820423, recall 0.285890, FPR 0.004411. Weights, calibration, checkpoint, and candidate choice did not change; held-out labels were not used to select the correction, and final metrics were then mechanically refreshed. `post-selection-threshold-diagnostic.json` shows identity/threat validation tradeoffs but did not change their thresholds.
 
 ## Final held-out results
 
@@ -50,16 +53,16 @@ The pooled set mixes different source definitions; source-specific reports must 
 
 | Category | N / positives | Precision | Recall | F1 | PR-AUC | ROC-AUC | FPR |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Harassment | 45,028 / 13,867 | 0.794 | 0.163 | 0.270 | 0.621 | 0.784 | 0.0188 |
+| Harassment | 45,028 / 13,867 | 0.796 | 0.160 | 0.266 | 0.621 | 0.784 | 0.0183 |
 | Threat | 25,021 / 222 | 0.941 | 0.072 | 0.134 | 0.386 | 0.950 | 0.0000 |
 | Identity hate | 45,059 / 7,554 | 0.390 | 0.004 | 0.008 | 0.368 | 0.793 | 0.0013 |
 | Sexual harassment | 698 / 9 | 0.000 | 0.000 | 0.000 | 0.032 | 0.704 | 0.0000 |
 | Self-harm risk signal | 720 / 31 | 0.650 | 0.419 | 0.510 | 0.543 | 0.921 | 0.0102 |
 | General toxicity | 45,177 / 14,914 | 0.679 | 0.272 | 0.389 | 0.631 | 0.816 | 0.0634 |
 
-Micro precision/recall/F1 are 0.735/0.128/0.218. Macro precision/recall/F1 are 0.576/0.155/0.218. This precision-oriented model misses many positives.
+Micro precision/recall/F1 are 0.735/0.127/0.217. Macro precision/recall/F1 are 0.576/0.155/0.218. This precision-oriented model misses many positives.
 
-The independent 60-case challenge set produced precision 0.750, recall 0.522, F1 0.615, and 4/37 hard-negative false positives. All counterspeech, dialect-sensitive, support-seeking, and direct-support cases were allowed. Misses remain in obfuscated harassment, wished violence, identity claims, sexual coercion, and implicit self-harm encouragement.
+The 60-case model-selection challenge set produced precision 0.750, recall 0.522, F1 0.615, and 4/37 hard-negative false positives. It influenced selection between the 16k and 32k candidates, so these figures are selection-biased stress diagnostics and must not be treated as independent or final evidence. All counterspeech, dialect-sensitive, support-seeking, and direct-support cases were allowed. Misses remain in obfuscated harassment, wished violence, identity claims, sexual coercion, and implicit self-harm encouragement.
 
 ## Fairness and inclusion
 
@@ -71,7 +74,7 @@ On the development Apple Silicon host, bundled browser-target JavaScript execute
 
 ## Privacy, safety, and limitations
 
-Runtime chat text, classifications, settings, and Show actions remain local. The model is packaged in the shared extension background context. The privacy verifier rejects network APIs, remote URLs, model hubs, and telemetry tokens in runtime JavaScript. Winnow stores no correction corpus and does not silently learn from feedback.
+Runtime chat text, classifications, settings, and Show actions remain local. The model is packaged in the shared extension background context. The privacy verifier rejects network APIs, remote URLs, model hubs, and telemetry tokens in runtime JavaScript. Release builds contain no source maps, and package/integrity verifiers scan every Chromium, Firefox, and Safari resource so the model marker appears only in the shared background bundle. Winnow stores no correction corpus and does not silently learn from feedback.
 
 English is the only supported language. Clearly non-Latin and insufficient-signal text abstains/fails open. Code-switching, sarcasm, quotes, relationship-dependent banter, emerging slang, and platform shifts can fail. Hash collisions and linear features limit semantic understanding. The model sees one extracted message, not complete conversation context. Reveals, edits, removals, settings changes, and container replacement cancel or discard stale decisions.
 

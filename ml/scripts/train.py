@@ -41,11 +41,12 @@ def main() -> None:
         experiment["optimizer"]["batchSize"], experiment["optimizer"]["l2"],
     )
     calibration = calibrate(state, validation)
-    probabilities = state.probabilities(examples_to_matrix(validation, config))
+    quantized = quantized_state(state)
+    probabilities = quantized.probabilities(examples_to_matrix(validation, config))
     state.thresholds, tuning = tune_thresholds(
         validation, probabilities, ledger["acceptance"]["targetPrecision"], ledger["acceptance"]["maxNaturalFalsePositiveRate"]
     )
-    quantized = quantized_state(state)
+    quantized.thresholds = state.thresholds.copy()
     quantized_probabilities = quantized.probabilities(examples_to_matrix(validation, config))
     validation_report = evaluate(validation, quantized_probabilities, state.thresholds)
     challenge_rows = [json.loads(line) for line in (REPO_ROOT / "ml/fixtures/challenge.jsonl").read_text().splitlines() if line]
@@ -53,8 +54,11 @@ def main() -> None:
     challenge_probabilities = quantized.probabilities(examples_to_matrix(challenge, config))
     report = {
         "schemaVersion":1,"experiment":args.experiment,"seed":experiment["seed"],"features":features,
-        "training":{**training,"selectedExamples":len(train),"selection":"all positives plus stable-id ordered negatives"},"calibration":calibration,"thresholdTuning":tuning,
-        "validation":validation_report,"challenge":challenge_report(challenge, challenge_probabilities, state.thresholds),
+        "training":{**training,"selectedExamples":len(train),"selection":"all positives plus stable-id ordered negatives"},"calibration":calibration,
+        "thresholdTuningRuntime":"post-int8-quantization validation probabilities only","thresholdTuning":tuning,
+        "validation":validation_report,
+        "challengeUse":{"role":"model-selection-stress","selectionBiased":True,"independentEvidence":False},
+        "challenge":challenge_report(challenge, challenge_probabilities, state.thresholds),
         "data": {
             "trainSha256":sha256_file(args.cache / "processed/train.jsonl"),
             "validationSha256":sha256_file(args.cache / "processed/validation.jsonl"),

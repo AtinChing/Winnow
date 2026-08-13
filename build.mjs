@@ -41,7 +41,7 @@ await build({
   bundle: true,
   format: 'iife',
   target: 'es2022',
-  sourcemap: true,
+  sourcemap: false,
   legalComments: 'none'
 });
 

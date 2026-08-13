@@ -43,6 +43,11 @@
       "status": "calibrated"
     }
   },
+  "challengeUse": {
+    "independentEvidence": false,
+    "role": "model-selection-stress",
+    "selectionBiased": true
+  },
   "challenge": {
     "byTag": {
       "benign-profanity": {

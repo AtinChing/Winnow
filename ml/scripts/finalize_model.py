@@ -66,6 +66,7 @@ def main() -> None:
         "testData":{"examples":len(test),"bytes":test_path.stat().st_size,"sha256":sha256_file(test_path)},
         "inference":{"totalSeconds":inference_seconds,"examplesPerSecond":len(test)/inference_seconds},
         "heldout":report,
+        "challengeUse":{"role":"model-selection-stress","selectionBiased":True,"independentEvidence":False},
         "challenge":challenge_report(challenge, challenge_probabilities, state.thresholds),
         "fairness":{
             "status":"withheld-small-n",

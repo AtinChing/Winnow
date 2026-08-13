@@ -1,5 +1,14 @@
 import { createHash } from 'node:crypto';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
+import { extname, resolve } from 'node:path';
+
+async function files(directory) {
+  const entries = await readdir(directory, { withFileTypes:true });
+  return (await Promise.all(entries.map((entry) => {
+    const path = resolve(directory, entry.name);
+    return entry.isDirectory() ? files(path) : [path];
+  }))).flat();
+}
 
 const artifactPath = 'src/ml/generated/model-artifact.json';
 const integrity = JSON.parse(await readFile('src/ml/generated/model-integrity.json', 'utf8'));
@@ -28,6 +37,8 @@ const runtimeFiles = [
   'dist/content/content.js', 'dist/background/service-worker.js',
   'dist/popup/popup.js', 'dist/options/options.js'
 ];
+const packagedFiles = await files('dist');
+if (packagedFiles.some((path) => extname(path) === '.map')) throw new Error('release package contains source maps');
 const forbidden = [
   /\bfetch\s*\(/u, /XMLHttpRequest/u, /WebSocket/u, /EventSource/u, /sendBeacon/u,
   /https?:\/\/(?!schemas\.microsoft\.com)/u, /huggingface\.co/u, /telemetry/u
@@ -36,8 +47,12 @@ for (const path of runtimeFiles) {
   const text = await readFile(path, 'utf8');
   for (const pattern of forbidden) if (pattern.test(text)) throw new Error(`forbidden network/runtime token ${pattern} in ${path}`);
 }
-const content = await readFile('dist/content/content.js', 'utf8');
-if (content.includes(artifact.quantization.weightsBase64.slice(0, 96))) {
-  throw new Error('learned weights were duplicated into a per-frame content bundle');
+const weightMarker = Buffer.from(artifact.quantization.weightsBase64.slice(0, 96));
+const payloadFiles = [];
+for (const path of packagedFiles) {
+  if ((await readFile(path)).includes(weightMarker)) payloadFiles.push(path);
+}
+if (payloadFiles.length !== 1 || !payloadFiles[0].endsWith('dist/background/service-worker.js')) {
+  throw new Error(`learned weights must exist only in the shared background bundle: ${payloadFiles.join(', ')}`);
 }
 console.log(`Verified local-only ML runtime ${integrity.modelVersion} (${integrity.bytes} artifact bytes)`);
