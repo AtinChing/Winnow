@@ -34,6 +34,9 @@ function setup(initial: Partial<Settings> = {}) {
   const registerContentScripts = vi.fn(async () => undefined);
   const executeScript = vi.fn(async () => []);
   const getSettings = vi.fn(async () => settings);
+  const localRuntime = vi.fn<(message: unknown) =>
+    { handled:true; response:unknown } | { handled:false }
+  >((_message) => ({ handled:false }));
   const controller = new ServiceWorkerController({
     settingsArea: area as never,
     defaultSettings,
@@ -41,6 +44,7 @@ function setup(initial: Partial<Settings> = {}) {
     resetSessionCount,
     recordFilteredCount,
     isFilteredCountMessage,
+    localRuntime,
     runtime: { onInstalled, onStartup, onMessage } as never,
     storageOnChanged: onChanged as never,
     tabs: { query, sendMessage } as never,
@@ -50,7 +54,7 @@ function setup(initial: Partial<Settings> = {}) {
   return {
     controller, settings, area, onInstalled, onStartup, onMessage, onChanged,
     resetSessionCount, recordFilteredCount, query, sendMessage,
-    unregisterContentScripts, registerContentScripts, executeScript, getSettings
+    unregisterContentScripts, registerContentScripts, executeScript, getSettings, localRuntime
   };
 }
 
@@ -174,6 +178,24 @@ describe('ServiceWorkerController', () => {
     expect(await dispatchRuntimeMessage(test.onMessage, { type: 'filtered', count: 0 }))
       .toEqual({ keptAlive: false, response: undefined });
     expect(test.recordFilteredCount).toHaveBeenCalledTimes(2);
+  });
+
+  it('routes typed local model requests synchronously without count side effects', async () => {
+    const test = setup();
+    test.localRuntime.mockImplementation((message) => typeof message === 'object' && message !== null && 'scope' in message
+      ? { handled:true, response:{ type:'status', status:'ready' } } as const
+      : { handled:false } as const);
+    expect(await dispatchRuntimeMessage(test.onMessage, { scope:'winnow-local-ml', type:'status' }))
+      .toEqual({ keptAlive:false, response:{ type:'status', status:'ready' } });
+    expect(test.recordFilteredCount).not.toHaveBeenCalled();
+  });
+
+  it('notifies content frames when ML category or threshold settings change', async () => {
+    const test = setup();
+    test.onChanged.emit({ mlCategories:{ newValue:{ harassment:false } } }, 'sync');
+    test.onChanged.emit({ mlThresholds:{ newValue:{ threat:.95 } } }, 'sync');
+    await test.controller.idle();
+    expect(test.sendMessage).toHaveBeenCalledTimes(4);
   });
 
   it('tolerates tab query and injection failures while continuing other origins', async () => {

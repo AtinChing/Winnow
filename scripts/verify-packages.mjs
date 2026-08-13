@@ -12,6 +12,7 @@ const firefox = resolve(root, 'dist-firefox');
 const safari = resolve(root, 'safari/Winnow Extension/Resources');
 const manifestSource = JSON.parse(await readFile(resolve(root, 'src/manifest.json'), 'utf8'));
 const packageJson = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
+const modelIntegrity = JSON.parse(await readFile(resolve(root, 'src/ml/generated/model-integrity.json'), 'utf8'));
 
 async function files(directory, base = directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -34,6 +35,7 @@ const required = [
   'manifest.json', 'popup.html', 'options.html',
   'background/service-worker.js', 'content/content.js',
   'popup/popup.js', 'options/options.js',
+  'ml/runtime-integrity.json',
   'icons/icon16.png', 'icons/icon48.png', 'icons/icon128.png'
 ];
 const distFiles = await files(dist);
@@ -44,6 +46,13 @@ assert(builtManifest.version === packageJson.version, 'Manifest and package vers
 assert(builtManifest.manifest_version === 3, 'Manifest must remain MV3');
 assert(builtManifest.background.service_worker === 'background/service-worker.js', 'Chromium worker path differs');
 assert(builtManifest.background.scripts?.[0] === builtManifest.background.service_worker, 'Firefox background path differs');
+const runtimeIntegrity = JSON.parse(await readFile(resolve(dist, 'ml/runtime-integrity.json'), 'utf8'));
+assert(runtimeIntegrity.modelVersion === modelIntegrity.modelVersion, 'Packaged ML model version differs');
+assert(runtimeIntegrity.host === 'shared-background-context', 'Packaged ML host is not shared');
+assert(runtimeIntegrity.bytes === (await readFile(resolve(dist, 'background/service-worker.js'))).byteLength,
+  'Packaged ML background size differs');
+assert(runtimeIntegrity.sha256 === await digest(resolve(dist, 'background/service-worker.js')),
+  'Packaged ML background digest differs');
 
 const infoPlist = await readFile(resolve(root, 'safari/Winnow/Info.plist'), 'utf8');
 const extensionInfo = await readFile(resolve(root, 'safari/Winnow Extension/Info.plist'), 'utf8');
