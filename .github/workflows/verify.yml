@@ -35,13 +35,20 @@ jobs:
           python -m compileall -q ml/winnow_ml ml/scripts
           npm run verify:ml
       - run: npm run check
+      - name: Upload Chrome extension package
+        uses: actions/upload-artifact@v4
+        with:
+          name: winnow-chrome-${{ github.sha }}
+          path: chrome-artifacts/*.zip
+          if-no-files-found: error
+          retention-days: 14
       - run: npm run package:firefox
       - run: npm run verify:package
       - run: npm run lint:firefox
       - run: npm audit --audit-level=high
 
   chromium-e2e:
-    name: Chromium extension smoke
+    name: Chrome package and Load unpacked smoke
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -57,7 +64,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:chrome
       - name: Upload failed browser diagnostics
         if: failure()
         uses: actions/upload-artifact@v4
