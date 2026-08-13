@@ -71,4 +71,21 @@ The extension is completely client-side, makes no network requests, and stores i
 
 Winnow includes a small English-only classifier that runs in the extension's packaged background context and never uploads chat. It is off until you enable “On-device toxicity model.” Only conservative harassment and high-confidence threat filtering are enabled by default inside that opt-in feature; identity hate, sexual harassment, self-harm, and general toxicity remain experimental and off because held-out evidence is limited or source-sensitive.
 
+### Classifier performance
+
+Model `1.0.1-hash32k-20260812` was frozen before its final/source-held-out evaluation. The pooled set combines sources with different label definitions, so these results are best read per category rather than as one overall score.
+
+| Category | Held-out N / positives | Precision | Recall | F1 | False-positive rate | Product status |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Targeted harassment | 45,028 / 13,867 | 0.796 | 0.160 | 0.266 | 0.0183 | Conservative; on inside ML opt-in |
+| Threat | 25,021 / 222 | 0.941 | 0.072 | 0.134 | 0.00004 | High-confidence; on inside ML opt-in |
+| Identity hate | 45,059 / 7,554 | 0.390 | 0.004 | 0.008 | 0.0013 | Experimental; off |
+| Sexual harassment | 698 / 9 | 0.000 | 0.000 | 0.000 | 0.0000 | Insufficient evidence; off |
+| Self-harm risk signal | 720 / 31 | 0.650 | 0.419 | 0.510 | 0.0102 | Broader-source mismatch; off |
+| General toxicity | 45,177 / 14,914 | 0.679 | 0.272 | 0.389 | 0.0634 | Source-sensitive; off |
+
+Micro precision/recall/F1 were `0.735 / 0.127 / 0.217`; macro precision/recall/F1 were `0.576 / 0.155 / 0.218`. This is deliberately a precision-first model: its enabled categories avoid many false positives but miss most true positives. An external HateXplain evaluation also produced a `0.234` general-toxicity false-positive rate, demonstrating substantial source shift.
+
+The 60-case challenge set scored `0.750` precision, `0.522` recall, and `0.615` F1 with 4/37 hard-negative false positives. Because that set influenced candidate selection, it is a stress diagnostic—not independent evaluation evidence. On the development Apple Silicon host, the bundled JavaScript initialized in `42.6 ms` and warm single-message scoring measured `0.050 ms` median / `0.140 ms` p95 over 1,000 iterations. The model artifact is 263,662 bytes; these are local benchmarks, not production telemetry.
+
 See [`docs/ml/MODEL_CARD.md`](docs/ml/MODEL_CARD.md) for category-specific results and limitations, and [`ml/README.md`](ml/README.md) for reproducible data/training commands.
