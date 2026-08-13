@@ -150,6 +150,23 @@
     </fieldset>
 
     <fieldset>
+      <legend>On-device toxicity model</legend>
+      <p class="intro">
+        Winnow's learned classifier runs locally and supports English only. It is probabilistic, can miss abuse,
+        and can misunderstand context. Unsupported or uncertain text stays visible. No chat text is uploaded.
+        Only targeted harassment and high-confidence threats are production-enabled by default. Other categories
+        are experimental and stay off unless you explicitly enable them.
+      </p>
+      <label><input id="ml-enabled" type="checkbox" /> Enable the learned toxicity model</label>
+      <div id="ml-categories"></div>
+      <p class="intro">
+        Category threshold overrides are optional (0.5–0.999). A higher value hides fewer messages. Leave an
+        override blank to follow the selected sensitivity and Winnow's calibrated model threshold.
+      </p>
+      <div id="ml-thresholds"></div>
+    </fieldset>
+
+    <fieldset>
       <legend>Advanced thresholds</legend>
       <p class="intro">
         Fine-tune spam detection. Leave these at the sensitivity preset unless a filter is too strict or too

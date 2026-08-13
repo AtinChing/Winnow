@@ -53,3 +53,9 @@ See [`docs/verification.md`](docs/verification.md) for architecture, test bounda
 The repository's synthetic site fixtures contain only the minimal adapter hierarchy and selectors. When a supported site changes markup, update its fixture and contract test together; never commit a full captured chat page or real messages.
 
 The extension is completely client-side, makes no network requests, and stores its settings in the browser’s extension storage.
+
+## Optional learned toxicity model
+
+Winnow includes a small English-only classifier that runs in the extension's packaged background context and never uploads chat. It is off until you enable “On-device toxicity model.” Only conservative harassment and high-confidence threat filtering are enabled by default inside that opt-in feature; identity hate, sexual harassment, self-harm, and general toxicity remain experimental and off because held-out evidence is limited or source-sensitive.
+
+See [`docs/ml/MODEL_CARD.md`](docs/ml/MODEL_CARD.md) for category-specific results and limitations, and [`ml/README.md`](ml/README.md) for reproducible data/training commands.

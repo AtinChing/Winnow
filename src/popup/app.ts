@@ -1,19 +1,23 @@
 import { filteredCountLabel, normalizedFilteredCount } from '../shared/filtered-counts';
 import { originFromPageUrl } from '../shared/origins';
 import type { Settings } from '../shared/settings';
+import type { ClassifierStatus } from '../ml/types';
+import { mlStatusLabel } from './ml-status';
 
 const filterLabels: Partial<Record<keyof Settings['filters'], string>> = {
   flood: 'Message flood',
   duplicate: 'Repeated messages',
   links: 'Link spam',
   emotesCaps: 'Emotes and caps',
-  wordlist: 'Blocklist'
+  wordlist: 'Blocklist',
+  ml: 'On-device toxicity model'
 };
 
 export interface PopupDependencies {
   queryActiveTab(): Promise<{ url?: string } | undefined>;
   getSettings(): Promise<Settings>;
   saveSettings(settings: Partial<Settings>): Promise<void>;
+  getMLStatus(): Promise<ClassifierStatus>;
   getSessionCount(): Promise<number>;
   getLifetimeCount(): Promise<unknown>;
 }
@@ -34,6 +38,7 @@ export async function initializePopup(
   const root = required<HTMLElement>(document, '#filters');
   const count = required<HTMLElement>(document, '#count');
   const lifetime = required<HTMLElement>(document, '#lifetime');
+  const mlStatus = required<HTMLElement>(document, '#ml-status');
   const controls = [enabled, sensitivity];
 
   const showError = (message: string): void => {
@@ -51,6 +56,7 @@ export async function initializePopup(
     showError('Winnow settings are unavailable. Try reopening the popup.');
     count.textContent = filteredCountLabel(0, 'this session');
     lifetime.textContent = filteredCountLabel(0, 'all time');
+    mlStatus.textContent = mlStatusLabel(false, 'unavailable');
     return;
   }
 
@@ -61,6 +67,18 @@ export async function initializePopup(
       if (origin) siteStatus.hidden = true;
     } catch {
       showError('Winnow could not save this change. Please try again.');
+    }
+  };
+  const refreshMLStatus = async (): Promise<void> => {
+    if (!settings.filters.ml) {
+      mlStatus.textContent = mlStatusLabel(false, 'idle');
+      return;
+    }
+    mlStatus.textContent = mlStatusLabel(true, 'loading');
+    try {
+      mlStatus.textContent = mlStatusLabel(true, await deps.getMLStatus());
+    } catch {
+      mlStatus.textContent = mlStatusLabel(true, 'unavailable');
     }
   };
 
@@ -90,14 +108,16 @@ export async function initializePopup(
     const item = document.createElement('label');
     const input = document.createElement('input');
     input.type = 'checkbox';
+    input.id = `filter-${id}`;
     input.checked = settings.filters[id];
     input.onchange = () => {
       settings = { ...settings, filters: { ...settings.filters, [id]: input.checked } };
-      void persist();
+      void persist().then(() => id === 'ml' ? refreshMLStatus() : undefined);
     };
     item.append(input, document.createTextNode(label));
     root.append(item);
   }
+  await refreshMLStatus();
 
   const [sessionResult, lifetimeResult] = await Promise.allSettled([
     deps.getSessionCount(),
